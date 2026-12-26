@@ -24,7 +24,7 @@ const profile = {
     discord: "https://discord.gg/Cjm9gXnF", // Discord invite; leave empty to keep the social button disabled
     npm: "",
     x: "",
-    trailblazer: "",
+    trailblazer: "https://www.salesforce.com/trailblazer/y8st09uj4wx86uu47z",
     website: "",
     email: "vishalkumar8674988@gmail.com",
     cal: "", // legacy fallback; booking integration is configured in src/data/integrations.js
