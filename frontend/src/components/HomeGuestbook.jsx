@@ -16,30 +16,11 @@ export default function HomeGuestbook() {
   const [busy, setBusy] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const posting = useRef(false);
-  const authPopup = useRef(null);
-  const authPoll = useRef(null);
-  const authRefreshing = useRef(false);
   const sectionRef = useRef(null);
 
   function applyLoaded(data) {
     setState({ phase: "ready", ...data, entries: (data.entries || []).filter(entry => !entry.hidden) });
-    setError(data.authError || "");
-  }
-
-  async function refreshAuthState(closedMessage = "") {
-    if (authRefreshing.current) return;
-    authRefreshing.current = true;
-    try {
-      const data = await guestbook.recent(HOME_LIMIT);
-      applyLoaded(data);
-      if (!data.session.signedIn && closedMessage) setError(closedMessage);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      authRefreshing.current = false;
-      setRedirecting(false);
-      setBusy(false);
-    }
+    setError(data.session?.signedIn ? "" : data.authError || "");
   }
 
   async function load() {
@@ -57,14 +38,6 @@ export default function HomeGuestbook() {
     let stop = () => {};
     let observer = null;
     let fallback = null;
-
-    const onAuthMessage = event => {
-      if (event.origin !== window.location.origin || event.data?.type !== "vk-google-auth-complete") return;
-      window.clearInterval(authPoll.current);
-      authPoll.current = null;
-      authPopup.current = null;
-      refreshAuthState("Sign-in window closed before Google sign-in completed.");
-    };
 
     const start = () => {
       if (started || !active) return;
@@ -86,12 +59,12 @@ export default function HomeGuestbook() {
             return { ...current, session: next, entries, total: Math.max(0, (current.total || 0) - removed) };
           });
         } else if (next.signedIn) {
+          setError("");
           setState(current => ({ ...current, session: next }));
         }
       });
     };
 
-    window.addEventListener("message", onAuthMessage);
     // The section sits far below the fold: load the Supabase SDK and RPCs only
     // when it approaches the viewport, with a fallback for bots/no-scroll visits.
     const node = sectionRef.current;
@@ -110,8 +83,6 @@ export default function HomeGuestbook() {
       clearTimeout(fallback);
       observer?.disconnect();
       stop();
-      window.removeEventListener("message", onAuthMessage);
-      window.clearInterval(authPoll.current);
     };
   }, []);
 
@@ -123,21 +94,8 @@ export default function HomeGuestbook() {
     setError("");
     setStatus("");
     try {
-      const result = await guestbook.signIn();
-      if (result.popup) {
-        setRedirecting(true);
-        authPopup.current = result.popup;
-        window.clearInterval(authPoll.current);
-        authPoll.current = window.setInterval(() => {
-          if (!authPopup.current || !authPopup.current.closed) return;
-          window.clearInterval(authPoll.current);
-          authPoll.current = null;
-          authPopup.current = null;
-          refreshAuthState("Sign-in window closed before Google sign-in completed.");
-        }, 450);
-      } else {
-        setRedirecting(true);
-      }
+      await guestbook.signIn();
+      setRedirecting(true);
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -274,7 +232,7 @@ export default function HomeGuestbook() {
                   >
                     <span className="google-auth-shine" aria-hidden="true" />
                     <span className="google-auth-logo" aria-hidden="true"><GoogleGlyph /></span>
-                    <span className="google-auth-label">{redirecting ? "Waiting for Google…" : "Continue with Google"}</span>
+                    <span className="google-auth-label">{redirecting ? "Redirecting to Google…" : "Continue with Google"}</span>
                   </button>
                   {error ? <p className="form-error" role="alert">{error}</p> : null}
                   {status ? <p className="form-status" aria-live="polite">{status}</p> : null}

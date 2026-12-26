@@ -21,29 +21,10 @@ export default function Guestbook() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const posting = useRef(false);
-  const authPopup = useRef(null);
-  const authPoll = useRef(null);
-  const authRefreshing = useRef(false);
 
   function applyLoaded(data) {
     setState({ phase: "ready", ...data });
-    setError(data.authError || "");
-  }
-
-  async function refreshAuthState(closedMessage = "") {
-    if (authRefreshing.current) return;
-    authRefreshing.current = true;
-    try {
-      const data = await guestbook.load({ limit: PAGE_SIZE });
-      applyLoaded(data);
-      if (!data.session.signedIn && closedMessage) setError(closedMessage);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      authRefreshing.current = false;
-      setRedirecting(false);
-      setBusy(false);
-    }
+    setError(data.session?.signedIn ? "" : data.authError || "");
   }
 
   async function load() {
@@ -59,22 +40,10 @@ export default function Guestbook() {
     let active = true;
     guestbook.load({ limit: PAGE_SIZE })
       .then(data => {
-        if (!active) return;
-        applyLoaded(data);
-        // The OAuth popup shares this origin; it finishes the PKCE exchange,
-        // tells the opener, and closes itself.
-        if (window.opener && window.opener !== window) {
-          window.opener.postMessage({ type: "vk-google-auth-complete" }, window.location.origin);
-          window.close();
-        }
+        if (active) applyLoaded(data);
       })
       .catch(err => {
         if (!active) return;
-        if (window.opener && window.opener !== window) {
-          window.opener.postMessage({ type: "vk-google-auth-complete" }, window.location.origin);
-          window.close();
-          return;
-        }
         setState({ phase: unavailable(err) ? "unavailable" : "error", problem: err.message });
       });
     const stop = guestbook.onAuthChange(({ event, session: next }) => {
@@ -87,22 +56,13 @@ export default function Guestbook() {
         });
         setEditing(null);
       } else if (next.signedIn) {
+        setError("");
         setState(current => ({ ...current, session: next }));
       }
     });
-    const onAuthMessage = event => {
-      if (event.origin !== window.location.origin || event.data?.type !== "vk-google-auth-complete") return;
-      window.clearInterval(authPoll.current);
-      authPoll.current = null;
-      authPopup.current = null;
-      refreshAuthState("Sign-in window closed before Google sign-in completed.");
-    };
-    window.addEventListener("message", onAuthMessage);
     return () => {
       active = false;
       stop();
-      window.removeEventListener("message", onAuthMessage);
-      window.clearInterval(authPoll.current);
     };
   }, []);
 
@@ -114,21 +74,8 @@ export default function Guestbook() {
     setError("");
     setStatus("");
     try {
-      const result = await guestbook.signIn();
-      if (result.popup) {
-        setRedirecting(true);
-        authPopup.current = result.popup;
-        window.clearInterval(authPoll.current);
-        authPoll.current = window.setInterval(() => {
-          if (!authPopup.current || !authPopup.current.closed) return;
-          window.clearInterval(authPoll.current);
-          authPoll.current = null;
-          authPopup.current = null;
-          refreshAuthState("Sign-in window closed before Google sign-in completed.");
-        }, 450);
-      } else {
-        setRedirecting(true);
-      }
+      await guestbook.signIn();
+      setRedirecting(true);
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -345,7 +292,7 @@ export default function Guestbook() {
                   >
                     <span className="google-auth-shine" aria-hidden="true" />
                     <span className="google-auth-logo" aria-hidden="true"><GoogleGlyph /></span>
-                    <span className="google-auth-label">{redirecting ? "Waiting for Google…" : "Continue with Google"}</span>
+                    <span className="google-auth-label">{redirecting ? "Redirecting to Google…" : "Continue with Google"}</span>
                   </button>
                   {error ? <p className="form-error" role="alert">{error}</p> : null}
                   <p className="form-status" aria-live="polite">{status}</p>

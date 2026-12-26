@@ -221,6 +221,11 @@ test("frontend sources keep inline scripts out and guestbook APIs through RPCs",
   }
   assert.doesNotMatch(guestbook, /\.from\s*\(/, "client never reads/writes tables directly");
   assert.doesNotMatch(guestbook, /guestbook_messages/);
+  assert.doesNotMatch(guestbook, /skipBrowserRedirect|window\.open\s*\(/, "Google OAuth redirects in the same tab");
+  assert.match(guestbook, /redirectTo: `\$\{window\.location\.origin\}\/guestbook`/, "Google OAuth returns to /guestbook");
+  for (const file of ["frontend/src/pages/Guestbook.jsx", "frontend/src/components/HomeGuestbook.jsx"]) {
+    assert.doesNotMatch(read(file), /Sign-in window closed before Google sign-in completed|vk-google-auth-complete|window\.opener/, `${file} has no popup OAuth flow`);
+  }
 
   const home = read("frontend/src/pages/Home.jsx");
   assert.match(home, /safeHref\(link\[2\]\)/);

@@ -113,30 +113,34 @@ function validateMessage(value) {
 
 function cleanAuthUrl() {
   const params = new URLSearchParams(window.location.search);
-  if (![...params.keys()].some(key => ["code", "error", "error_description", "state"].includes(key))) return;
+  if (![...params.keys()].some(key => ["code", "error", "error_description", "error_code", "state"].includes(key))) return;
   window.history.replaceState({}, "", window.location.pathname);
 }
 
 async function currentSession() {
+  const params = new URLSearchParams(window.location.search);
+  const callbackError = params.has("error_description") || params.has("error") || params.has("error_code");
+  const callbackCode = params.has("code");
+  const callback = callbackError || callbackCode || params.has("state");
   const auth = await client();
   let session = null;
   let authError = "";
   try {
+    // getSession awaits Supabase's detectSessionInUrl PKCE exchange for ?code=...
     const { data, error } = await auth.auth.getSession();
-    if (error) authError = "Google sign-in couldn’t be completed. Please try again.";
+    if (error) authError = "Google sign-in couldn't be completed. Please try again.";
     session = data?.session ?? null;
   } catch {
-    authError = "Google sign-in couldn’t be completed. Please try again.";
+    authError = "Google sign-in couldn't be completed. Please try again.";
   }
-  const params = new URLSearchParams(window.location.search);
-  const callbackError = params.has("error_description") || params.has("error");
-  const callbackCode = params.has("code");
-  if (callbackError) {
+  if (session) {
+    authError = "";
+  } else if (callbackError) {
     authError = "Google sign-in was cancelled or could not be completed.";
-  } else if (callbackCode && !session) {
-    authError = authError || "Google sign-in couldn’t be completed. Please try again.";
+  } else if (callbackCode) {
+    authError = authError || "Google sign-in couldn't be completed. Please try again.";
   }
-  return { auth, session, authError, callback: callbackError || callbackCode };
+  return { auth, session, authError, callback };
 }
 
 async function listPage(auth, { limit = PAGE_SIZE, before = null } = {}) {
@@ -206,23 +210,10 @@ export const guestbook = {
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/guestbook`,
-        scopes: "openid email profile",
-        queryParams: { prompt: "select_account" },
-        skipBrowserRedirect: true,
       },
     });
-    if (error || !data?.url) throw new GuestbookError("Google sign-in couldn’t start. Please try again.", 502);
-    const width = 520;
-    const height = 640;
-    const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
-    const top = Math.max(0, window.screenY + (window.outerHeight - height) / 2);
-    const popup = window.open(data.url, "vk-google-oauth", `popup=yes,width=${width},height=${height},left=${left},top=${top}`);
-    if (!popup) {
-      window.location.assign(data.url);
-      return { redirecting: true, popup: null };
-    }
-    popup.focus?.();
-    return { waiting: true, popup };
+    if (error || !data?.url) throw new GuestbookError("Google sign-in couldn't start. Please try again.", 502);
+    return { redirecting: true };
   },
 
   async signOut() {
