@@ -18,10 +18,10 @@ const profile = {
 
   links: {
     github: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/vishal-kumar-805248335",
     leetcode: "",
     devto: "", // DEV Community profile URL; leave empty to keep the social button disabled
-    discord: "", // Discord profile URL; leave empty to keep the social button disabled
+    discord: "https://discord.gg/Cjm9gXnF", // Discord invite; leave empty to keep the social button disabled
     npm: "",
     x: "",
     trailblazer: "",
@@ -57,24 +57,173 @@ const profile = {
   quote: "Stay curious. Keep experimenting. Think beyond limits.",
 
   // Optional: icon, logo, summary, metrics [{ label, value }], bullets [text or { lead, text }], tags.
-  experience: [], // { id, role, org, period, location }
+  experience: [
+    {
+      id: "girlscript-summer-of-code",
+      role: "Accepted Participant",
+      org: "GirlScript Summer of Code",
+      period: "",
+      summary: "Accepted into the GirlScript Summer of Code open-source contribution program.",
+    },
+    {
+      id: "google-cloud-skills-arcade-season-2",
+      role: "Arcade Legend Tier",
+      org: "Google Cloud Skills Arcade Season 2",
+      period: "",
+      summary: "Reached Arcade Legend Tier in Google Cloud Skills Arcade Season 2.",
+    },
+    {
+      id: "geeksforgeeks-60-days-potd",
+      role: "60 Days POTD Challenge (Completed)",
+      org: "GeeksforGeeks",
+      period: "",
+      summary: "Completed the GeeksforGeeks 60 Days Problem of the Day challenge.",
+    },
+  ], // { id, role, org, period, location }
 
-  education: [], // { school, degree, period, detail }
+  education: [
+    {
+      school: "Dr. Shyama Prasad Mukherjee University (DSPMU), Ranchi",
+      degree: "Bachelor of Computer Applications (BCA)",
+      period: "",
+      detail: "CGPA: 8.5/10 up to 3rd semester",
+    },
+  ], // { school, degree, period, detail }
 
-  // Add real projects here. The four sample projects live in the
-  // development-only fixtures so they never ship in the production build.
-  projects: [], // { id, name, tagline, description, longDescription, status, kind, year, liveUrl, repoUrl, image, cover, stack }
+  // Real production projects. Development-only sample projects live in profile-dev.js.
+  projects: [
+    {
+      id: "hemonexus",
+      name: "HemoNexus",
+      tagline: "AI-powered predictive blood intelligence & emergency coordination network.",
+      description: "AI-powered predictive blood intelligence & emergency coordination network concept.",
+      longDescription:
+        "HemoNexus is a predictive emergency blood shortage network concept that combines demand forecasting, regional risk intelligence, blood-unit matching, and human-approved transfer coordination in one decision-support platform.",
+      status: "Live",
+      kind: "Web app",
+      year: "2026",
+      liveUrl: "https://hemonexus-rho.vercel.app",
+      repoUrl: "https://github.com/codewithvishuuu/HemoNexus",
+      image: "",
+      imageAlt: "HemoNexus preview",
+      cover: "",
+      coverAlt: "",
+      hue: 345,
+      stack: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "FastAPI"],
+      details: [
+        { title: "Predictive intelligence", body: "Forecasts blood shortage risk and explains regional risk bands from inventory, demand, and expiry signals." },
+        { title: "Emergency coordination", body: "Surfaces compatible blood-unit matches against verified stock, transport, and cold-chain constraints with human approval checkpoints." },
+      ],
+    },
+    {
+      id: "velour",
+      name: "VELOUR",
+      tagline: "Responsive fashion e-commerce web application.",
+      description: "Responsive e-commerce web application with frontend architecture and backend database integration.",
+      longDescription:
+        "VELOUR is a responsive fashion e-commerce application built with a modern frontend architecture and a Postgres-backed catalog, account, order, and payment flow.",
+      kind: "Web app",
+      year: "2026",
+      liveUrl: "",
+      repoUrl: "https://github.com/codewithvishuuu/velour-modern-fashion",
+      image: "",
+      imageAlt: "VELOUR preview",
+      cover: "",
+      coverAlt: "",
+      hue: 35,
+      stack: ["Next.js", "React", "TypeScript", "InsForge", "PayPal"],
+      details: [
+        { title: "Storefront", body: "Responsive catalog, product detail, search, wishlist, cart, and order-history flows with server-side pricing." },
+        { title: "Backend integration", body: "InsForge Postgres-backed accounts and order data with PayPal payment verification on the server." },
+      ],
+    },
+    {
+      id: "cinematch",
+      name: "CineMatch",
+      tagline: "Content-based movie recommendation system.",
+      description: "Content-based movie recommendation system using Python, TF-IDF, cosine similarity, TMDB API, and Streamlit.",
+      longDescription:
+        "CineMatch is a content-based movie recommendation system that vectorizes movie storylines and metadata with TF-IDF, ranks similar titles with cosine similarity, and builds an interactive discovery experience with Streamlit and the TMDB API.",
+      kind: "Machine learning",
+      year: "2026",
+      liveUrl: "",
+      repoUrl: "https://github.com/codewithvishuuu/cinematch-movie-recommender",
+      image: "",
+      imageAlt: "CineMatch preview",
+      cover: "",
+      coverAlt: "",
+      hue: 8,
+      stack: ["Python", "Streamlit", "TF-IDF", "Cosine similarity", "TMDB API"],
+      details: [
+        { title: "Recommendation engine", body: "Converts movie content into TF-IDF vectors and ranks the closest matches using cosine similarity." },
+        { title: "Streamlit interface", body: "Interactive recommendation experience powered by TMDB API metadata and movie artwork." },
+      ],
+    },
+    {
+      id: "zentry-loot-radar",
+      name: "zentry-loot-radar",
+      tagline: "React + Vite gaming discovery hub and watchlist powered by the RAWG API.",
+      description: "React + Vite gaming discovery hub & watchlist powered by the RAWG API.",
+      longDescription:
+        "zentry-loot-radar is a React and Vite gaming discovery hub with a persistent watchlist, powered by the RAWG Video Games Database API and presented through a GSAP and Tailwind CSS interface.",
+      kind: "Web app",
+      year: "2026",
+      liveUrl: "",
+      repoUrl: "https://github.com/codewithvishuuu/zentry-loot-radar",
+      image: "",
+      imageAlt: "zentry-loot-radar preview",
+      cover: "",
+      coverAlt: "",
+      hue: 270,
+      stack: ["React", "Vite", "Tailwind CSS", "GSAP", "RAWG API"],
+      details: [
+        { title: "Game discovery", body: "Browse the RAWG catalog with search, filters, sorting, and full game dossier views." },
+        { title: "Persistent watchlist", body: "Save games to a personal watchlist that stays available across reloads." },
+      ],
+    },
+  ], // { id, name, tagline, description, longDescription, status, kind, year, liveUrl, repoUrl, image, cover, stack }
 
   shenanigans: [], // { id, title, subtitle, description, stack[], repoUrl, liveUrl, art, command }
 
   skills: [
-    { group: "Languages", items: [] },
-    { group: "Web", items: [] },
-    { group: "Tools & platforms", items: [] },
+    { group: "Languages", items: ["Python", "JavaScript/TypeScript"] },
+    { group: "Frontend", items: ["React", "Vite", "Next.js", "Tailwind CSS", "GSAP"] },
+    { group: "Backend & data", items: ["Streamlit", "Supabase", "Upstash Redis"] },
+    { group: "Tools", items: ["Git", "GitHub"] },
+    { group: "Cloud & networking", items: ["Google Cloud", "Networking"] },
   ],
 
   // Set featured: true on one item. Only mark its HTTPS link verified after checking the destination.
-  highlights: [], // { label, status?, title, date, description, image, imageAlt, value?, metricLabel?, badge?, project?, featured?, href?, verified? }
+  highlights: [
+    {
+      featured: true,
+      label: "Certification",
+      title: "Google Cloud Computing Foundations Certificate",
+      date: "May 9, 2026",
+      description: "Google Cloud certification covering cloud computing foundations.",
+      hue: 210,
+      href: "https://www.credly.com/users/vishal-kumar.24e6c7a0",
+      verified: true,
+    },
+    {
+      label: "Certification",
+      title: "Cisco Networking Basics",
+      date: "July 26, 2026",
+      description: "Cisco Networking Academy certification covering networking fundamentals.",
+      hue: 190,
+      href: "https://www.credly.com/users/vishal-kumar.24e6c7a0",
+      verified: true,
+    },
+    {
+      label: "Certification",
+      title: "Kaggle Intro to Deep Learning",
+      date: "November 14, 2026",
+      description: "Kaggle Learn certification covering deep learning fundamentals.",
+      hue: 265,
+      href: "https://www.credly.com/users/vishal-kumar.24e6c7a0",
+      verified: true,
+    },
+  ], // { label, status?, title, date, description, image, imageAlt, value?, metricLabel?, badge?, project?, featured?, href?, verified? }
 
   blogs: [], // { title, date, summary, href }
   blogsEmpty: "No posts yet. The first one is still in the console logs.",
