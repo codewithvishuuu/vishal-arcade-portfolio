@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    color-scheme: light dark;
+    --card: light-dark(#ffffff, #18181b);
+    --surface: light-dark(#f3f4f6, #27272a);
+    --fg: light-dark(#18181b, #f4f4f5);
+    --heading: light-dark(#3c3e44, #f4f4f5);
+    --muted: light-dark(#71717a, #a1a1aa);
+    --line: light-dark(#e4e4e7, #2e2e33);
+    --selected-bg: light-dark(#111827, #f4f4f5);
+    --selected-fg: light-dark(#ffffff, #111827);
+    --soft: light-dark(#f4f4f5, #27272a);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: transparent;
+    color: var(--fg);
+    font: 14px/1.45 Inter, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1040px;
+    height: 100%;
+    margin: 0 auto;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr) 280px;
+    flex: none;
+    height: 490px;
+    overflow: hidden;
+    border: 1px solid light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+    border-radius: 8px;
+    background: var(--card);
+  }
+  .meta, .calendar, .slots { min-width: 0; padding: 20px; }
+  .meta { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+  .calendar { border-right: 1px solid var(--line); }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: light-dark(#27272a, #f4f4f5);
+    color: light-dark(#ffffff, #18181b);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .who { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  h1 { margin: 4px 0 18px; color: var(--heading); font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.2px; }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; color: var(--muted); font-size: 13px; }
+  .meta-row svg { display: block; width: 14px; height: 14px; flex: none; }
+  .sample { margin: auto 0 0; padding-top: 18px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .monthbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .monthbar h2 { margin: 0; color: var(--heading); font-size: 16px; font-weight: 600; letter-spacing: -0.1px; }
+  .nav { display: inline-flex; align-items: center; gap: 14px; color: var(--muted); font-size: 18px; line-height: 1; }
+  .week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+  .week { margin: 18px 0 8px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; }
+  .day {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    color: var(--fg);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .day.available { background: var(--surface); }
+  .day.muted { color: var(--muted); }
+  .day.selected { background: var(--selected-bg); color: var(--selected-fg); font-weight: 600; }
+  .slothead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .slothead h2 { margin: 0; color: var(--heading); font-size: 14px; font-weight: 600; }
+  .toggle { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--muted); font-size: 11px; }
+  .toggle span { padding: 3px 6px; border-radius: 6px; }
+  .toggle .on { background: var(--card); color: var(--heading); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .slots-list { display: block; }
+  .slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .slot.selected { border-color: light-dark(#a1a1aa, #71717a); }
+  .mock-footer {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 40px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    body { background: var(--card); }
+    .shell { max-width: none; height: auto; min-height: 100%; }
+    .card {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: var(--card);
+    }
+    .meta, .calendar, .slots { padding: 12px 20px; }
+    .meta { border-right: 0; border-bottom: 1px solid var(--line); }
+    .calendar { border-right: 0; border-bottom: 1px solid var(--line); }
+    .avatar { width: 36px; height: 36px; font-size: 12px; }
+    .who { margin-top: 6px; font-size: 12.5px; }
+    h1 { margin: 2px 0 10px; font-size: 19px; }
+    .meta-row { margin-bottom: 5px; font-size: 12.5px; }
+    .sample { padding-top: 8px; font-size: 10.5px; line-height: 1.4; }
+    .monthbar, .week, .days { max-width: 360px; }
+    .monthbar h2 { font-size: 15px; }
+    .week { margin: 10px 0 5px; }
+    .day { max-width: 46px; margin: 0 auto; width: 100%; }
+    .slothead { margin-bottom: 8px; }
+    .slots-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .slot { height: 34px; margin-bottom: 0; }
+    .mock-footer { display: none; }
+  }
+  @media (max-width: 360px) {
+    .meta, .calendar, .slots { padding: 10px 16px; }
+    .sample { display: none; }
+  }
+  @media (min-width: 901px) and (max-width: 1023px) {
+    .meta, .slots { padding: 18px 16px; }
+    .calendar { padding: 18px 16px; }
+    .card { grid-template-columns: 240px minmax(0, 1fr) 240px; }
+  }
+</style>
+<main class="shell">
+  <div class="card">
+    <header class="meta">
+      <span class="avatar" aria-hidden="true">VK</span>
+      <p class="who">Vishal Kumar</p>
+      <h1>30 min intro call</h1>
+      <p class="meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>30 min</p>
+      <p class="meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Video call</p>
+      <p class="meta-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg>Asia/Kolkata</p>
+      <p class="sample">Local fixture preview — live booking follows the configured Cal.com page.</p>
+    </header>
+    <section class="calendar" aria-label="Sample calendar">
+      <div class="monthbar">
+        <h2>December 2026</h2>
+        <span class="nav" aria-hidden="true">‹ ›</span>
+      </div>
+      <div class="week" aria-hidden="true"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+      <div class="days" aria-hidden="true">
+        <span class="day muted" style="grid-column: 3">1</span><span class="day muted">2</span><span class="day muted">3</span><span class="day muted">4</span><span class="day muted">5</span><span class="day muted">6</span><span class="day muted">7</span>
+        <span class="day available">8</span><span class="day available">9</span><span class="day available">10</span><span class="day available">11</span><span class="day available">12</span><span class="day muted">13</span><span class="day muted">14</span>
+        <span class="day muted">15</span><span class="day muted">16</span><span class="day muted">17</span><span class="day muted">18</span><span class="day muted">19</span><span class="day muted">20</span><span class="day muted">21</span>
+        <span class="day muted">22</span><span class="day available">23</span><span class="day selected">24</span><span class="day available">25</span><span class="day muted">26</span><span class="day muted">27</span><span class="day available">28</span>
+        <span class="day available">29</span><span class="day available">30</span><span class="day available">31</span>
+      </div>
+    </section>
+    <section class="slots" aria-label="Available times">
+      <div class="slothead">
+        <h2>Thu 24th</h2>
+        <span class="toggle" aria-hidden="true"><span class="on">12h</span><span>24h</span></span>
+      </div>
+      <div class="slots-list">
+        <span class="slot">10:00am</span>
+        <span class="slot">11:30am</span>
+        <span class="slot">2:30pm</span>
+        <span class="slot selected">4:30pm</span>
+      </div>
+    </section>
+  </div>
+  <footer class="mock-footer">Cal.com</footer>
+</main>
+</html>

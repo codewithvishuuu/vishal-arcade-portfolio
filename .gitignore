@@ -1,0 +1,17 @@
+# Local environment secrets
+.env*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local runtime state and temporary artifacts
+.music-last-track.json
+.vite/
+.vercel/
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
