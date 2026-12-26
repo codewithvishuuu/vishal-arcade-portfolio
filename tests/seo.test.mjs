@@ -85,7 +85,7 @@ test("JSON-LD graph exposes Person, WebSite and page nodes with real profile dat
   assert.equal(person.image, `${origin}${profile.identity.avatar}`);
   assert.equal(person.jobTitle, profile.identity.role);
   assert.equal(person.email, profile.links.email);
-  assert.deepEqual(person.sameAs, [profile.links.github, profile.links.linkedin, profile.links.discord]);
+  assert.deepEqual(person.sameAs, [profile.links.github, profile.links.linkedin, profile.links.leetcode, profile.links.discord]);
   assert.ok(person.knowsAbout.includes("AI/ML"));
   assert.equal(website.url, `${origin}/`);
   assert.equal(website.publisher["@id"], person["@id"]);

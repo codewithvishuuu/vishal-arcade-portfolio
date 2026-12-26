@@ -19,7 +19,7 @@ const profile = {
   links: {
     github: "",
     linkedin: "https://www.linkedin.com/in/vishal-kumar-805248335",
-    leetcode: "",
+    leetcode: "https://leetcode.com/u/codewithvishuuu/",
     devto: "", // DEV Community profile URL; leave empty to keep the social button disabled
     discord: "https://discord.gg/Cjm9gXnF", // Discord invite; leave empty to keep the social button disabled
     npm: "",
@@ -229,7 +229,7 @@ const profile = {
   blogsEmpty: "No posts yet. The first one is still in the console logs.",
 
   resume: {
-    url: "", // published PDF, shared by the home shortcut and résumé page
+    url: "/resume.pdf", // published PDF, shared by the home shortcut and résumé page
     updated: "",
     headline: "Software developer.",
     summary: "One-page résumé rendered from the profile data on this site.",
