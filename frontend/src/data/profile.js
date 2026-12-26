@@ -8,9 +8,9 @@ const profile = {
   identity: {
     name: "Vishal Kumar",
     role: "Computer Science Student · AI/ML & Cloud",
-    status: "",
-    location: "", // e.g. "Delhi, India"
-    timezone: "", // IANA name used by the status popover, e.g. "Asia/Kolkata"
+    status: "Open to work",
+    location: "JH-Ranchi, India",
+    timezone: "Asia/Kolkata",
     avatar: "/avatars/portrait.webp",
     avatarAnime: "/avatars/anime.webp",
     avatarAlt: "Vishal Kumar",

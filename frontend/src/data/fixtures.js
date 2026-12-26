@@ -33,7 +33,7 @@ export const fixtures = {
   bookingFixtureUrl: "/src/data/booking-fixture.html",
   identity: {
     status: "Open to work",
-    location: "India",
+    location: "JH-Ranchi, India",
     timezone: "Asia/Kolkata",
   },
   socials: {
