@@ -1449,6 +1449,7 @@ html.dark .coffee-mock-icon .bmc-logo {
   font-weight: 600;
 }
 .social-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -1632,15 +1633,79 @@ html.dark .coffee-mock-icon .bmc-logo {
   display: inline-flex;
 }
 .social-pop {
+  --pop-x: 0px;
+  --arrow-x: 136px;
+  --social-clip-collapsed: inset(
+    0px calc(100% - var(--arrow-x) - 16px) calc(100% - 32px) calc(var(--arrow-x) - 16px) round 16px
+  );
+  --social-clip-expanded: inset(-96px round 112px);
   position: absolute;
-  left: 50%;
-  top: calc(100% + 8px);
+  left: 0;
+  top: calc(100% + 10px);
+  bottom: auto;
   z-index: 100;
-  display: flex;
-  flex-direction: column;
   width: 272px;
   max-width: calc(100vw - 24px);
-  padding: 0;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: var(--social-clip-collapsed);
+  transform: translateX(var(--pop-x));
+  transition: clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 320ms;
+  will-change: clip-path, transform;
+}
+.social-pop.is-open {
+  visibility: visible;
+  clip-path: var(--social-clip-expanded);
+  transition: clip-path 420ms cubic-bezier(0.34, 1.25, 0.64, 1), visibility 0s linear 0s;
+}
+.social-pop.is-open.is-gliding {
+  transition:
+    clip-path 420ms cubic-bezier(0.34, 1.25, 0.64, 1),
+    transform 420ms cubic-bezier(0.34, 1.25, 0.64, 1),
+    visibility 0s linear 0s;
+}
+.social-pop-inner {
+  display: block;
+  position: relative;
+  width: 100%;
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(6px);
+  transform-origin: var(--arrow-x) 0;
+  transition: opacity 200ms ease-in, transform 200ms ease-in, filter 200ms ease-in;
+  will-change: opacity, transform, filter;
+}
+.social-pop.is-open .social-pop-inner {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+  transition:
+    opacity 300ms cubic-bezier(0.23, 1, 0.32, 1) 40ms,
+    transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 40ms,
+    filter 300ms cubic-bezier(0.23, 1, 0.32, 1) 40ms;
+}
+.social-pop-arrow {
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  top: -5px;
+  bottom: auto;
+  z-index: 0;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--card);
+  transform: translateX(-50%) rotate(45deg);
+}
+.social-pop.is-gliding .social-pop-arrow {
+  transition: left 420ms cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+.social-pop-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
@@ -1649,15 +1714,32 @@ html.dark .coffee-mock-icon .bmc-logo {
   isolation: isolate;
   overflow: hidden;
   overscroll-behavior: contain;
-  transform: translateX(-50%);
-  animation: social-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.social-pop > * {
-  flex-shrink: 0;
+.social-pop-content {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  transform-origin: var(--arrow-x) 0;
 }
-@keyframes social-pop {
-  from { opacity: 0; transform: translate(-50%, -4px) scale(0.97); }
-  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.social-pop-content.is-current {
+  animation: social-content-in 300ms cubic-bezier(0.23, 1, 0.32, 1) 40ms both;
+}
+.social-pop-content.is-leaving {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: social-content-out 200ms ease-in both;
+}
+@keyframes social-content-in {
+  from { opacity: 0; transform: scale(0.94); filter: blur(6px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes social-content-out {
+  from { opacity: 1; transform: scale(1); filter: blur(0); }
+  to { opacity: 0; transform: scale(0.94); filter: blur(6px); }
 }
 .social-shot {
   display: flex;
@@ -8804,8 +8886,6 @@ html.dark .footer-terminal:focus-visible {
 }
 
 /* Profile interactions. */
-.social-pop { animation: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
 
 /* Booking modal polish. */
 .booking-dialog.coffee-dialog[open] { animation: booking-in 240ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -8841,8 +8921,18 @@ html.dark .footer-terminal:focus-visible {
   .booking-window { animation: none !important; }
   .booking-cover,
   .booking-shadow { transition: none !important; }
-  .avatar-hint,
-  .social-pop { animation: none !important; }
+  .avatar-hint { animation: none !important; }
+  .social-pop,
+  .social-pop-inner,
+  .social-pop-card,
+  .social-pop-arrow,
+  .social-pop-content.is-current,
+  .social-pop-content.is-leaving {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+  .social-pop-content.is-leaving { display: none !important; }
 }
 
 /* Phase 31.6: preserve the site's lean layout and give only the hero controls a tactile surface. */

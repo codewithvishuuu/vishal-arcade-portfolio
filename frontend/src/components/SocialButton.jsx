@@ -1,9 +1,9 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /*
- * Social link with an accessible hover/focus preview popover.
- * Preview data is optional and comes from profile.socials; when a platform
- * has no data the button renders as a plain link (no popover).
+ * Social links with one shared, animated hover/focus preview popover.
+ * Preview data comes from profile.socials; buttons without preview data
+ * render as plain links.
  */
 
 function Avatar({ data, size = 44, className = "" }) {
@@ -65,65 +65,182 @@ function SocialPreview({ platform, data, name }) {
   );
 }
 
-export default function SocialButton({ platform, href, label, Icon, preview, activePreview, setActivePreview }) {
-  const disabled = !href;
-  const open = !disabled && activePreview === platform && Boolean(preview);
-  const popId = useId();
-  const wrapRef = useRef(null);
+export function SocialPreviewPopover({ platform, socials, anchorRef, setActivePreview, previewId }) {
+  const [currentPlatform, setCurrentPlatform] = useState(null);
+  const [previousPlatform, setPreviousPlatform] = useState(null);
+  const [cardHeight, setCardHeight] = useState(0);
+  const [gliding, setGliding] = useState(false);
+  const [position, setPosition] = useState({ x: 0, arrow: 136 });
   const popRef = useRef(null);
-  const closeTimer = useRef(null);
-  const pointerType = useRef("");
-
-  const close = () => setActivePreview((current) => current === platform ? null : current);
-  const show = () => {
-    clearTimeout(closeTimer.current);
-    if (!disabled && preview) setActivePreview(platform);
-  };
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") setActivePreview(null);
-    };
-    const onOutside = (event) => {
-      if (!wrapRef.current.contains(event.target)) setActivePreview(null);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onOutside);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onOutside);
-    };
-  }, [open, setActivePreview]);
+  const contentRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   useLayoutEffect(() => {
-    if (!open) return undefined;
-    const pop = popRef.current;
-    const viewport = window.visualViewport;
+    if (!platform || platform === currentPlatform) return;
+    if (currentPlatform) setPreviousPlatform(currentPlatform);
+    setCurrentPlatform(platform);
+  }, [platform, currentPlatform]);
+
+  useLayoutEffect(() => {
+    const isOpen = Boolean(platform);
+    if (isOpen && wasOpenRef.current && platform !== currentPlatform) {
+      setGliding(true);
+    } else if (!isOpen) {
+      setGliding(false);
+    }
+    wasOpenRef.current = isOpen;
+  }, [platform, currentPlatform]);
+
+  useEffect(() => {
+    if (!gliding) return undefined;
+    const timer = window.setTimeout(() => setGliding(false), 460);
+    return () => window.clearTimeout(timer);
+  }, [gliding, platform]);
+
+  useEffect(() => {
+    if (!previousPlatform) return undefined;
+    const timer = window.setTimeout(() => setPreviousPlatform(null), 220);
+    return () => window.clearTimeout(timer);
+  }, [previousPlatform]);
+
+  useLayoutEffect(() => {
+    const node = contentRef.current;
+    if (!node) return undefined;
+    const measure = () => {
+      const next = Math.ceil(node.getBoundingClientRect().height) + 2;
+      setCardHeight((current) => (Math.abs(current - next) < 0.5 ? current : next));
+    };
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(node);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [currentPlatform]);
+
+  useLayoutEffect(() => {
+    if (!platform) return undefined;
     const place = () => {
-      const anchor = wrapRef.current.getBoundingClientRect();
+      const anchor = anchorRef.current;
+      const pop = popRef.current;
+      if (!anchor || !pop) return;
+      const target = anchor.querySelector(`[data-social-platform="${platform}"]`);
+      if (!target) return;
+      const anchorRect = anchor.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const vLeft = viewport?.offsetLeft ?? 0;
+      const vWidth = viewport?.width ?? document.documentElement.clientWidth;
       const pad = 12;
-      const left = viewport?.offsetLeft ?? 0;
-      const right = left + (viewport?.width ?? document.documentElement.clientWidth);
-      const centeredLeft = anchor.left + (anchor.width - pop.offsetWidth) / 2;
-      const fittedLeft = Math.max(left + pad, Math.min(centeredLeft, right - pad - pop.offsetWidth));
-      // Every social popover opens below its button; only horizontal clamping is needed.
-      pop.dataset.placement = "below";
-      pop.style.marginLeft = `${fittedLeft - centeredLeft}px`;
+      const popWidth = pop.offsetWidth;
+      const center = targetRect.left + targetRect.width / 2;
+      const leftViewport = Math.max(vLeft + pad, Math.min(center - popWidth / 2, vLeft + vWidth - pad - popWidth));
+      const next = {
+        x: Math.round((leftViewport - anchorRect.left) * 100) / 100,
+        arrow: Math.round(Math.max(20, Math.min(center - leftViewport, popWidth - 20)) * 100) / 100,
+      };
+      setPosition((current) => (
+        current.x === next.x && current.arrow === next.arrow ? current : next
+      ));
     };
     place();
+    const viewport = window.visualViewport;
     window.addEventListener("scroll", place, { passive: true });
     window.addEventListener("resize", place);
     viewport?.addEventListener("resize", place);
     viewport?.addEventListener("scroll", place);
+    const observer = typeof ResizeObserver !== "undefined" && anchorRef.current
+      ? new ResizeObserver(place)
+      : null;
+    if (observer) observer.observe(anchorRef.current);
     return () => {
       window.removeEventListener("scroll", place);
       window.removeEventListener("resize", place);
       viewport?.removeEventListener("resize", place);
       viewport?.removeEventListener("scroll", place);
+      observer?.disconnect();
     };
-  }, [open]);
+  }, [platform, anchorRef]);
+
+  useEffect(() => {
+    if (!platform) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setActivePreview(null);
+    };
+    const onDown = (event) => {
+      if (anchorRef.current && !anchorRef.current.contains(event.target)) setActivePreview(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [platform, anchorRef, setActivePreview]);
+
+  const currentSocial = socials.find((social) => social.platform === currentPlatform) || null;
+  const previousSocial = socials.find((social) => social.platform === previousPlatform) || null;
+  const open = Boolean(platform);
+
+  return (
+    <span
+      ref={popRef}
+      id={previewId}
+      className={`social-pop${open ? " is-open" : ""}${gliding ? " is-gliding" : ""}`}
+      role="tooltip"
+      aria-hidden={!open}
+      style={{
+        "--pop-x": `${position.x}px`,
+        "--arrow-x": `${position.arrow}px`,
+      }}
+    >
+      <span className="social-pop-inner">
+        <span className="social-pop-arrow" aria-hidden="true" />
+        <span className="social-pop-card" style={cardHeight ? { height: `${cardHeight}px` } : undefined}>
+          {previousSocial?.preview ? (
+            <span className="social-pop-content is-leaving" aria-hidden="true">
+              <SocialPreview platform={previousSocial.platform} data={previousSocial.preview} name={previousSocial.label} />
+            </span>
+          ) : null}
+          {currentSocial?.preview ? (
+            <span key={currentPlatform} className="social-pop-content is-current" ref={contentRef}>
+              <SocialPreview platform={currentSocial.platform} data={currentSocial.preview} name={currentSocial.label} />
+            </span>
+          ) : null}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+export default function SocialButton({
+  platform,
+  href,
+  label,
+  Icon,
+  preview,
+  activePreview,
+  setActivePreview,
+  previewId,
+}) {
+  const disabled = !href;
+  const open = !disabled && activePreview === platform && Boolean(preview);
+  const wrapRef = useRef(null);
+  const closeTimer = useRef(null);
+  const pointerType = useRef("");
+
+  const close = () => setActivePreview((current) => current === platform ? null : current);
+  const scheduleClose = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(close, 120);
+  };
+  const show = () => {
+    window.clearTimeout(closeTimer.current);
+    if (!disabled && preview) setActivePreview(platform);
+  };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const onClick = (event) => {
     const touch = event.detail > 0 && pointerType.current === "touch";
@@ -152,13 +269,13 @@ export default function SocialButton({ platform, href, label, Icon, preview, act
     <span
       className="social-wrap"
       ref={wrapRef}
+      data-social-platform={platform}
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") show();
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType !== "touch" && !wrapRef.current.querySelector(":focus-visible")) {
-          clearTimeout(closeTimer.current);
-          closeTimer.current = setTimeout(close, 120);
+        if (event.pointerType !== "touch" && !wrapRef.current?.querySelector(":focus-visible")) {
+          scheduleClose();
         }
       }}
     >
@@ -178,27 +295,17 @@ export default function SocialButton({ platform, href, label, Icon, preview, act
           href={href}
           target={href.startsWith("/") || href.startsWith("mailto:") ? undefined : "_blank"}
           rel={href.startsWith("/") ? undefined : "noreferrer"}
-          aria-describedby={open ? popId : undefined}
+          aria-describedby={open ? previewId : undefined}
           onFocus={(event) => {
             if (event.currentTarget.matches(":focus-visible")) show();
           }}
-          onBlur={close}
+          onBlur={scheduleClose}
           onPointerDown={(event) => { pointerType.current = event.pointerType; }}
           onClick={onClick}
         >
           {content}
         </a>
       )}
-      {open && preview ? (
-        <span
-          className="social-pop"
-          id={popId}
-          role="tooltip"
-          ref={popRef}
-        >
-          <SocialPreview platform={platform} data={preview} name={label} />
-        </span>
-      ) : null}
     </span>
   );
 }
