@@ -1,175 +1,125 @@
-import { useState } from "react";
-import { Download, Printer, FileText, Minus, Plus, RotateCcw, ExternalLink } from "lucide-react";
+import { Printer } from "lucide-react";
 import profile from "../data/profile.js";
 import { PageHeader } from "../components/SiteChrome.jsx";
 import { useOpenCommand } from "../lib/command.jsx";
-import EmptyState from "../components/EmptyState.jsx";
-import { RichText } from "./Home.jsx";
+
+const COURSEWORK = "Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks, Software Engineering";
+
+const PROJECTS = [
+  {
+    name: "VELOUR",
+    description: "Responsive fashion e-commerce web application with frontend architecture and backend database integration.",
+  },
+  {
+    name: "CineMatch",
+    description: "Content-based movie recommendation system using TF-IDF, cosine similarity, the TMDB API, and Streamlit.",
+  },
+];
+
+const CERTIFICATIONS = [
+  { title: "Google Cloud Computing Foundations", date: "May 2026" },
+  { title: "Networking Basics – Cisco", date: "Jul 2026" },
+  { title: "Intro to Deep Learning – Kaggle Learn", date: "Nov 2026" },
+];
+
+const ACHIEVEMENTS = [
+  "Google Cloud Skills Arcade Season 2 — Arcade Legend Tier",
+  "GeeksforGeeks 60 Days POTD Challenge",
+  "GirlScript Summer of Code — Accepted Participant",
+];
+
+const EDUCATION_FALLBACK = {
+  school: "Dr. Shyama Prasad Mukherjee University (DSPMU), Ranchi",
+  degree: "Bachelor of Computer Applications (BCA)",
+  detail: "CGPA: 8.5/10 up to 3rd semester",
+};
 
 export default function Resume() {
   const openCommand = useOpenCommand();
-  const p = profile;
-  const pdfUrl = p.resume.url;
-  const [zoom, setZoom] = useState(100);
-  const hasDetails = p.experience.length || p.projects.length || p.skills.some((group) => group.items.length);
-  const fileLabel = p.resume.fileLabel || "Résumé.pdf";
+  const { identity, links } = profile;
+  const education = profile.education?.[0] || EDUCATION_FALLBACK;
+  const githubUrl = links.github || "https://github.com/codewithvishuuu";
+  const githubHandle = profile.activity?.githubUsername || "codewithvishuuu";
+  const linkedinUrl = links.linkedin || "https://www.linkedin.com/in/vishal-kumar-805248335";
+  const linkedinHandle = linkedinUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\//i, "").replace(/\/$/, "");
 
   return (
     <>
-      <PageHeader title="Resume" subtitle="Also on one page" onOpenCommand={openCommand} />
+      <PageHeader title="Resume" subtitle="Resume / CV" bannerVariant="contact" onOpenCommand={openCommand} />
       <main id="main" className="main resume-page">
         <section className="section">
-          <p className="page-lede resume-line">
-            <RichText text={p.resume.line} />
-          </p>
-
-          {pdfUrl ? (
-            <>
-              <div className="pdf-toolbar">
-                <span className="pdf-filename">{fileLabel}</span>
-                <span className="pdf-tools">
-                  <button type="button" onClick={() => setZoom((z) => z === 200 ? 150 : Math.max(50, z - 25))} aria-label="Zoom out" disabled={zoom <= 50}>
-                    <Minus size={14} aria-hidden="true" />
-                  </button>
-                  <span className="pdf-zoom">{zoom}%</span>
-                  <button type="button" onClick={() => setZoom((z) => z === 150 ? 200 : Math.min(200, z + 25))} aria-label="Zoom in" disabled={zoom >= 200}>
-                    <Plus size={14} aria-hidden="true" />
-                  </button>
-                  <button type="button" onClick={() => setZoom(100)} aria-label="Reset zoom">
-                    <RotateCcw size={14} aria-hidden="true" />
-                  </button>
-                  <a href={pdfUrl} target="_blank" rel="noopener noreferrer" aria-label="Open in new tab">
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                </span>
-                <a className="button button-amber" href={pdfUrl} target="_blank" rel="noopener noreferrer" download={pdfUrl.split("/").pop()?.split("?")[0] || "resume.pdf"}>
-                  <Download size={14} aria-hidden="true" /> Download
-                </a>
+          <div className="cv-sheet">
+            <header className="cv-header">
+              <div className="cv-heading">
+                <p className="small-label">Curriculum Vitae</p>
+                <h2>{identity.name}</h2>
+                <p className="cv-role">{identity.role}</p>
               </div>
-              <div className="pdf-frame-wrap">
-                <iframe
-                  key={zoom}
-                  className="pdf-frame"
-                  title={fileLabel}
-                  src={`${pdfUrl}#toolbar=0&navpanes=0&zoom=${zoom}`}
-                />
-              </div>
-              <p className="resume-pdf-hint">PDF not showing on your phone? Use Download above.</p>
-            </>
-          ) : (
-            <>
-          <div className="resume-toolbar">
-            <p className="small-label">Live résumé</p>
-            <div className="cta-row cta-row-tight">
-              <button className="button" type="button" onClick={() => window.print()}>
-                <Printer size={13} aria-hidden="true" /> Print
+              <button className="button resume-print-button" type="button" onClick={() => window.print()}>
+                <Printer size={14} aria-hidden="true" />
+                Print / Save as PDF
               </button>
-            </div>
-          </div>
-
-          <article className="resume-sheet">
-            <header className="resume-head">
-              <div>
-                <h2>{p.identity.name}</h2>
-                <p className="resume-role">{p.identity.role}</p>
-              </div>
-              <div className="resume-contact">
-                {p.identity.location ? <span>{p.identity.location}</span> : null}
-                {p.links.email ? <a href={`mailto:${p.links.email}`}>{p.links.email}</a> : null}
-                {p.links.github ? (
-                  <a href={p.links.github} target="_blank" rel="noreferrer">GitHub</a>
-                ) : null}
-                {p.links.linkedin ? (
-                  <a href={p.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-                ) : null}
-                {!p.identity.location && !p.links.email && !p.links.github && !p.links.linkedin ? (
-                  <span className="muted">Contact details not added</span>
-                ) : null}
-              </div>
             </header>
 
-            <p className="resume-headline">{p.resume.headline}</p>
-            <p className="resume-summary">{p.resume.summary}</p>
+            <p className="cv-contact">
+              <span>{identity.location || "JH-Ranchi, India"}</span>
+              <span className="cv-dot" aria-hidden="true">·</span>
+              {links.email ? <a href={`mailto:${links.email}`}>{links.email}</a> : null}
+              <span className="cv-dot" aria-hidden="true">·</span>
+              <a href={githubUrl} target="_blank" rel="noreferrer">GitHub: {githubHandle}</a>
+              <span className="cv-dot" aria-hidden="true">·</span>
+              <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn: {linkedinHandle}</a>
+            </p>
 
-            {!hasDetails ? (
-              <EmptyState
-                icon={FileText}
-                title="The résumé is waiting for content"
-                body="Experience, projects and skills will appear here as they are added."
-                compact
-              />
-            ) : null}
-
-            {p.experience.length ? (
-              <section className="resume-block">
-                <h3>Experience</h3>
-                {p.experience.map((item) => (
-                  <div className="resume-item" key={item.id}>
-                    <div className="resume-item-head">
-                      <strong>{item.role}{item.org ? ` · ${item.org}` : ""}</strong>
-                      <span>{item.period}</span>
-                    </div>
-                    {item.summary ? <p>{item.summary}</p> : null}
-                    {item.bullets?.length ? (
-                      <ul className="bullet-list bullet-list-small">
-                        {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-                      </ul>
-                    ) : null}
+            <div className="cv-sections">
+              <section className="cv-block">
+                <h3>Education</h3>
+                <div className="cv-item">
+                  <div className="cv-item-head">
+                    <strong>{education.school}</strong>
                   </div>
-                ))}
+                  <p>{education.degree}</p>
+                  {education.detail ? <p className="cv-muted">{education.detail}</p> : null}
+                </div>
               </section>
-            ) : null}
 
-            {p.projects.length ? (
-              <section className="resume-block">
-                <h3>Selected projects</h3>
-                {p.projects.slice(0, 4).map((project) => (
-                  <div className="resume-item" key={project.id}>
-                    <div className="resume-item-head">
+              <section className="cv-block">
+                <h3>Coursework</h3>
+                <p className="cv-text">{COURSEWORK}</p>
+              </section>
+
+              <section className="cv-block">
+                <h3>Projects</h3>
+                {PROJECTS.map((project) => (
+                  <div className="cv-item" key={project.name}>
+                    <div className="cv-item-head">
                       <strong>{project.name}</strong>
-                      <span>{project.year}</span>
                     </div>
                     <p>{project.description}</p>
                   </div>
                 ))}
               </section>
-            ) : null}
 
-            {p.skills.some((group) => group.items.length) ? (
-              <section className="resume-block">
-                <h3>Skills</h3>
-                <div className="resume-skills">
-                  {p.skills.filter((group) => group.items.length).map((group) => (
-                    <p key={group.group}>
-                      <strong>{group.group}:</strong> {group.items.join(", ")}
-                    </p>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {p.education.length ? (
-              <section className="resume-block">
-                <h3>Education</h3>
-                {p.education.map((item) => (
-                  <div className="resume-item" key={`${item.school}-${item.period}`}>
-                    <div className="resume-item-head">
-                      <strong>{item.school}</strong>
-                      <span>{item.period}</span>
-                    </div>
-                    <p>{item.degree}{item.detail ? ` — ${item.detail}` : ""}</p>
+              <section className="cv-block">
+                <h3>Certifications</h3>
+                {CERTIFICATIONS.map((certification) => (
+                  <div className="cv-cert-row" key={certification.title}>
+                    <span>{certification.title}</span>
+                    <span>{certification.date}</span>
                   </div>
                 ))}
               </section>
-            ) : null}
 
-            <p className="resume-footnote">
-              This résumé is generated from the same content as the rest of the site, so it stays
-              in sync wherever it is shared.
-            </p>
-          </article>
-            </>
-          )}
+              <section className="cv-block">
+                <h3>Achievements</h3>
+                <ul className="cv-list">
+                  {ACHIEVEMENTS.map((achievement) => (
+                    <li key={achievement}>{achievement}</li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </div>
         </section>
       </main>
     </>

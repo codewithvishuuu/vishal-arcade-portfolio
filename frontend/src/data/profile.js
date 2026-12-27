@@ -56,28 +56,47 @@ const profile = {
 
   quote: "Stay curious. Keep experimenting. Think beyond limits.",
 
-  // Optional: icon, logo, summary, metrics [{ label, value }], bullets [text or { lead, text }], tags.
+  // Real production experience entries.
   experience: [
     {
-      id: "girlscript-summer-of-code",
-      role: "Accepted Participant",
-      org: "GirlScript Summer of Code",
-      period: "",
-      summary: "Accepted into the GirlScript Summer of Code open-source contribution program.",
+      id: "software-developer-independent",
+      role: "Software Developer",
+      org: "Independent / Self-Directed Development",
+      period: "2025 – 2026",
+      location: "Remote",
+      logo: "/assets/software-developer.svg",
+      bullets: [
+        "Developed full-stack software applications using Python, Java, JavaScript, React, and Spring Boot.",
+        "Integrated Generative AI (GenAI), RAG pipelines, and modern AI developer tools into web applications for intelligent workflows.",
+        "Worked on frontend and backend architecture, REST API integration, and database management.",
+        "Applied problem-solving, system design, Git, and GitHub across the complete development lifecycle.",
+      ],
     },
     {
-      id: "google-cloud-skills-arcade-season-2",
-      role: "Arcade Legend Tier",
-      org: "Google Cloud Skills Arcade Season 2",
-      period: "",
-      summary: "Reached Arcade Legend Tier in Google Cloud Skills Arcade Season 2.",
-    },
-    {
-      id: "geeksforgeeks-60-days-potd",
-      role: "60 Days POTD Challenge (Completed)",
-      org: "GeeksforGeeks",
-      period: "",
-      summary: "Completed the GeeksforGeeks 60 Days Problem of the Day challenge.",
+      id: "google-cloud-ai-developer",
+      role: "Google Cloud & AI Developer",
+      org: "Google Cloud Skills Arcade / Independent Learning",
+      period: "2025 – 2026",
+      location: "Remote",
+      logo: "/assets/google-cloud.svg",
+      bullets: [
+        "Gained hands-on experience with Google Cloud Platform through 50+ practical cloud and AI labs.",
+        "Worked with Cloud Run, BigQuery, Vertex AI, and Generative AI services to build cloud-ready solutions.",
+        "Built and deployed an AI Portfolio Builder Agent on Google Cloud Run during the Google Cloud Arcade Build-a-thon.",
+        "Implemented RAG workflows, prompt engineering, and AI agent integrations using modern AI tools and cloud deployment pipelines.",
+      ],
+      credentials: [
+        {
+          title: "Google Cloud Computing Foundations",
+          subtitle: "Credly · Verified Badge",
+          href: "https://www.credly.com/badges/5cf73864-5e1e-4f9a-b627-ebef4d69ac95/public_url",
+        },
+        {
+          title: "Cloud Technical Series December 2026 - Labs: OnAir Edition",
+          subtitle: "Credly · Verified Badge",
+          href: "https://www.credly.com/badges/a16fca03-0a18-47b7-9053-b8ffa4d2ce2d/public_url",
+        },
+      ],
     },
   ], // { id, role, org, period, location }
 
@@ -229,7 +248,7 @@ const profile = {
   blogsEmpty: "No posts yet. The first one is still in the console logs.",
 
   resume: {
-    url: "/resume.pdf", // published PDF, shared by the home shortcut and résumé page
+    url: "/resume", // dedicated résumé route; shared by the home shortcut and terminal
     updated: "",
     headline: "Software developer.",
     summary: "One-page résumé rendered from the profile data on this site.",
@@ -308,12 +327,6 @@ const profile = {
       bio: "Building AI & Cloud apps · Open to quick chats and collaborations.",
       avatar: "/avatars/portrait.webp",
       screenshot: "/previews/discord.png",
-    },
-    resume: {
-      name: "Vishal Kumar",
-      subtitle: "One-page résumé covering skills, projects, education, and experience.",
-      path: "/resume.pdf",
-      avatar: "/avatars/portrait.webp",
     },
   },
 

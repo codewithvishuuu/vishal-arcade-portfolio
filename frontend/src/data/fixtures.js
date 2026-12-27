@@ -9,7 +9,6 @@
 
 import sampleResume from "./sample-resume.pdf?url";
 import bookingFixture from "./booking-fixture.html?raw";
-import experienceFixtureLogo from "./experience-fixture.svg";
 import demoLoop from "./demo-loop.wav?url";
 import cup from "./pixel-cup.png";
 import trail from "./trail-log.png";
@@ -36,45 +35,6 @@ export const fixtures = {
     location: "JH-Ranchi, India",
     timezone: "Asia/Kolkata",
   },
-  experience: [
-    {
-      id: "fixture-experience",
-      role: "Software Developer",
-      org: "Example Studio",
-      period: "2025 — Present",
-      logo: experienceFixtureLogo,
-      bullets: [
-        { lead: "Component layout:", text: "sample copy long enough to exercise the same two-line wrapping used for a detailed desktop accomplishment." },
-        { lead: "Validation:", text: "check that wrapped text stays aligned to the first line and the bullet does not move with the second line." },
-        { lead: "Keyboard:", text: "exercise activation with Enter and Space, including quick switches before the panel has finished opening." },
-        { lead: "Viewport:", text: "compare the detail padding at narrow widths and ensure that tags wrap naturally without clipping." },
-      ],
-      tags: ["React", "TypeScript", "APIs", "CSS Grid", "Accessibility", "Testing"],
-    },
-    {
-      id: "fixture-experience-layout",
-      role: "Development Fixture · Long Role",
-      org: "Example Organization with an Intentionally Long Name",
-      period: "Jan 2024 – Jun 2025",
-      location: "Remote",
-      icon: "code",
-      metrics: [
-        { label: "Sample labels", value: "4" },
-        { label: "Layout checks", value: "25+" },
-        { label: "Sample tags", value: "6" },
-        { label: "Fixture views", value: "2k+" },
-      ],
-      bullets: [
-        { lead: "Metrics:", text: "verify the four cells remain readable when the layout changes to two columns." },
-        { lead: "Motion:", text: "reverse the animation early and confirm the next row moves with the panel." },
-        { lead: "Navigation:", text: "leave the page and come back to observe the collapsed default state." },
-        { lead: "Wrapping:", text: "read the role, organization and addendum without horizontal overflow." },
-        { lead: "Theme:", text: "change the color scheme with this panel still open." },
-        { lead: "Fixture:", text: "these are sample fields for layout testing and represent no employment or achievements." },
-      ],
-      tags: ["React", "TypeScript", "CSS", "Testing", "Documentation", "Tooling"],
-    },
-  ],
   projects: [
     {
       id: "fixture-project-one",

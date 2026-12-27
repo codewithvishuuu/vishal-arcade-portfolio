@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Briefcase, ChevronDown, Code2 } from "lucide-react";
+import { Award, ArrowUpRight, Briefcase, ChevronDown, Code2 } from "lucide-react";
 import { GitHubIcon } from "./BrandIcons.jsx";
 
 function RoleIcon({ logo, icon }) {
@@ -68,7 +68,6 @@ export default function ExperienceList({ items }) {
       {items.map((item) => {
         const open = openId === item.id;
         const panelId = `${listId}-${item.id}`;
-        const hasMetadata = item.period || item.location;
         return (
           <article key={item.id} className={`experience-row${open ? " is-open" : ""}`}>
             <button
@@ -93,10 +92,6 @@ export default function ExperienceList({ items }) {
               <ChevronDown size={16} className="chevron" aria-hidden="true" />
             </button>
             <ExperiencePanel id={panelId} open={open}>
-              <p className="experience-expanded-identity">
-                <strong>{item.role}</strong>{item.org ? ` · ${item.org}` : ""}
-              </p>
-              {hasMetadata && <p className="experience-expanded-meta">{[item.period, item.location].filter(Boolean).join(" · ")}</p>}
               {item.metrics?.length ? (
                 <dl className="experience-metrics">
                   {item.metrics.map(({ label, value }) => (
@@ -119,12 +114,26 @@ export default function ExperienceList({ items }) {
                   ))}
                 </ul>
               ) : null}
-              {item.tags?.length ? (
-                <ul className="experience-tags">
-                  {item.tags.map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
+              {item.credentials?.length ? (
+                <div className="experience-credentials">
+                  <p className="experience-credentials-label">Verified Credentials</p>
+                  <ul className="experience-credential-list">
+                    {item.credentials.map((credential) => (
+                      <li key={credential.href}>
+                        <a href={credential.href} target="_blank" rel="noopener noreferrer">
+                          <span className="experience-credential-icon" aria-hidden="true">
+                            <Award size={16} strokeWidth={1.8} />
+                          </span>
+                          <span className="experience-credential-copy">
+                            <span className="experience-credential-title">{credential.title}</span>
+                            <span className="experience-credential-subtitle">{credential.subtitle}</span>
+                          </span>
+                          <ArrowUpRight className="experience-credential-arrow" size={14} strokeWidth={1.8} aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
             </ExperiencePanel>
           </article>

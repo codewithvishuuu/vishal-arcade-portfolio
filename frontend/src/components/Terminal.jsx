@@ -352,9 +352,9 @@ export default function Terminal() {
         : print("No projects yet.");
       case "resume": {
         const url = destination(profile.resume.url);
-        if (!url) return print("PDF unavailable. Try goto resume.");
+        if (!url) return print("Resume unavailable. Try goto resume.");
         window.open(url, "_blank", "noopener,noreferrer");
-        return print(<a href={url} target="_blank" rel="noreferrer">Opening resume.pdf ↗</a>);
+        return print(<a href={url} target="_blank" rel="noreferrer">Opening resume ↗</a>);
       }
       case "hire": return openHire();
       case "matrix":

@@ -16,7 +16,6 @@ function Avatar({ data, size = 44, className = "" }) {
 }
 
 function previewHandle(platform, data) {
-  if (platform === "resume") return data?.path || "";
   const username = (data?.username || "").replace(/^@/, "");
   if (!username) return "";
   if (platform === "linkedin") return `in/${username.replace(/^in\//, "")}`;
@@ -52,9 +51,7 @@ function SocialPreview({ platform, data, name }) {
   }
   const description = platform === "linkedin"
     ? data.headline || data.bio
-    : platform === "resume"
-      ? data.subtitle || data.bio
-      : data.bio || data.headline || data.subtitle;
+    : data.bio || data.headline || data.subtitle;
   return (
     <>
       <span className="social-pop-banner" aria-hidden="true" />

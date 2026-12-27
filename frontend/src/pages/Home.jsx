@@ -4,7 +4,7 @@ import {
   ArrowUpRight,
   Pause,
   Play,
-  Mail,
+  FileText,
   Bot,
   Sparkles,
   Wrench,
@@ -34,7 +34,7 @@ import SkillIcon from "../components/SkillIcon.jsx";
 import OpenSourceContributions from "../components/OpenSourceContributions.jsx";
 import LastPlayed from "../components/LastPlayed.jsx";
 import HighlightCard from "../components/HighlightCard.jsx";
-import { GitHubIcon, LinkedInIcon, LeetCodeIcon, DevIcon, TrailblazerIcon, DiscordIcon, ResumeIcon } from "../components/BrandIcons.jsx";
+import { GitHubIcon, LinkedInIcon, LeetCodeIcon, DevIcon, TrailblazerIcon, DiscordIcon } from "../components/BrandIcons.jsx";
 import SocialButton from "../components/SocialButton.jsx";
 import BookingButton from "../components/BookingButton.jsx";
 import HomeGuestbook from "../components/HomeGuestbook.jsx";
@@ -109,7 +109,6 @@ export default function Home() {
     observer.observe(track);
     return () => observer.disconnect();
   }, []);
-  const resumeUrl = p.resume.url;
   const socials = [
     p.links.linkedin && { platform: "linkedin", label: "LinkedIn", href: p.links.linkedin, Icon: LinkedInIcon, preview: p.socials?.linkedin },
     p.links.github && { platform: "github", label: "GitHub", href: p.links.github, Icon: GitHubIcon, preview: p.socials?.github },
@@ -117,7 +116,6 @@ export default function Home() {
     { platform: "devto", label: "DEV", href: p.links.devto || null, Icon: DevIcon, preview: p.socials?.devto },
     p.links.trailblazer && { platform: "trailblazer", label: "Trailblazer", href: p.links.trailblazer, Icon: TrailblazerIcon, preview: p.socials?.trailblazer },
     { platform: "discord", label: "Discord", href: p.links.discord || null, Icon: DiscordIcon, preview: p.socials?.discord },
-    resumeUrl && { platform: "resume", label: "Resume", href: "/resume", Icon: ResumeIcon },
   ].filter(Boolean).map((social) => ({
     ...social,
     preview: Object.values(social.preview || {}).some((value) =>
@@ -165,8 +163,8 @@ export default function Home() {
                  View projects <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             )}
-            <Link className="button" to="/contact" onClick={() => play("click")}>
-              <Mail size={16} aria-hidden="true" /> Send an email
+            <Link className="button" to="/resume" onClick={() => play("click")}>
+              <FileText size={16} aria-hidden="true" /> Resume / CV
             </Link>
           </div>
           {socials.length ? (

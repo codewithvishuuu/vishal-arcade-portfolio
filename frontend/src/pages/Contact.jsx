@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Mail, MapPin } from "lucide-react";
+import { Mail, MapPin, Send } from "lucide-react";
 import profile from "../data/profile.js";
 import { PageHeader } from "../components/SiteChrome.jsx";
 import { useOpenCommand } from "../lib/command.jsx";
@@ -120,7 +120,7 @@ export default function Contact() {
       <PageHeader title="Contact" subtitle="Open for meaningful work." bannerVariant="contact" onOpenCommand={openCommand} />
       <main id="main" className="main contact-page">
         <section className="section">
-          <form className="form form-underline" onSubmit={onSubmit} noValidate aria-busy={sending}>
+          <form className="form contact-form" onSubmit={onSubmit} noValidate aria-busy={sending}>
             <div className={`field${errors.name ? " has-error" : ""}`}>
               <label htmlFor="contact-name">Full name</label>
               <input
@@ -184,7 +184,8 @@ export default function Contact() {
               </p>
             ) : null}
             <div className="form-actions form-actions-centered">
-              <button className="button button-wide" type="submit" disabled={sending} aria-disabled={sending}>
+              <button className="button contact-submit" type="submit" disabled={sending} aria-disabled={sending}>
+                <Send size={13} aria-hidden="true" />
                 {label}
               </button>
             </div>
