@@ -9006,7 +9006,17 @@ html.dark .masthead-controls .theme-toggle-wrap .icon-button::before {
 }
 
 .intro-section .bullet-list { gap: 10px; margin-top: 20px; }
-.intro-section .bullet-list li::before { border-left-color: var(--accent); }
+.intro-section .bullet-list li::before {
+  left: 3px;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  border: 0;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  background: none;
+}
 .intro-section .cta-row { gap: 9px; margin-top: 22px; }
 .intro-section .cta-row .button {
   justify-content: center;
