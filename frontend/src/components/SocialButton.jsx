@@ -24,7 +24,7 @@ function previewHandle(platform, data) {
   return `@${username}`;
 }
 
-function SocialPreview({ platform, data, name }) {
+function SocialPreview({ platform, data, name, onMediaLoad }) {
   const [shotFailed, setShotFailed] = useState(false);
   useEffect(() => { setShotFailed(false); }, [data?.screenshot]);
   if (!data) return null;
@@ -39,6 +39,7 @@ function SocialPreview({ platform, data, name }) {
             loading="lazy"
             decoding="async"
             draggable="false"
+            onLoad={onMediaLoad}
             onError={() => setShotFailed(true)}
           />
         </span>
@@ -69,6 +70,7 @@ export function SocialPreviewPopover({ platform, socials, anchorRef, setActivePr
   const [currentPlatform, setCurrentPlatform] = useState(null);
   const [previousPlatform, setPreviousPlatform] = useState(null);
   const [cardHeight, setCardHeight] = useState(0);
+  const [measureRevision, setMeasureRevision] = useState(0);
   const [gliding, setGliding] = useState(false);
   const [position, setPosition] = useState({ x: 0, arrow: 136 });
   const popRef = useRef(null);
@@ -107,7 +109,7 @@ export function SocialPreviewPopover({ platform, socials, anchorRef, setActivePr
     const node = contentRef.current;
     if (!node) return undefined;
     const measure = () => {
-      const next = Math.ceil(node.getBoundingClientRect().height) + 2;
+      const next = Math.ceil(node.scrollHeight) + 2;
       setCardHeight((current) => (Math.abs(current - next) < 0.5 ? current : next));
     };
     measure();
@@ -118,7 +120,7 @@ export function SocialPreviewPopover({ platform, socials, anchorRef, setActivePr
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [currentPlatform]);
+  }, [currentPlatform, measureRevision]);
 
   useLayoutEffect(() => {
     if (!platform) return undefined;
@@ -206,7 +208,12 @@ export function SocialPreviewPopover({ platform, socials, anchorRef, setActivePr
           ) : null}
           {currentSocial?.preview ? (
             <span key={currentPlatform} className="social-pop-content is-current" ref={contentRef}>
-              <SocialPreview platform={currentSocial.platform} data={currentSocial.preview} name={currentSocial.label} />
+              <SocialPreview
+                platform={currentSocial.platform}
+                data={currentSocial.preview}
+                name={currentSocial.label}
+                onMediaLoad={() => setMeasureRevision((value) => value + 1)}
+              />
             </span>
           ) : null}
         </span>
