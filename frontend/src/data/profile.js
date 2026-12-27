@@ -305,7 +305,7 @@ const profile = {
     discord: {
       username: "visshuuu",
       name: "Vishal Kumar",
-      bio: "Building AI & Cloud apps · Reach me for quick chats and collaborations.",
+      bio: "Building AI & Cloud apps · Open to quick chats and collaborations.",
       avatar: "/avatars/portrait.webp",
       screenshot: "/previews/discord.png",
     },

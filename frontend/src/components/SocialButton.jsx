@@ -1,6 +1,4 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { FileText, MapPin } from "lucide-react";
-import VKAvatar from "./VKAvatar.jsx";
 
 /*
  * Social link with an accessible hover/focus preview popover.
@@ -9,24 +7,16 @@ import VKAvatar from "./VKAvatar.jsx";
  */
 
 function Avatar({ data, size = 44, className = "" }) {
-  const src = data?.avatar;
+  const src = data?.avatar || "/avatars/portrait.webp";
   return (
     <span className={`social-pop-avatar ${className}`} style={{ width: size, height: size }} aria-hidden="true">
-      {src ? <img src={src} alt="" /> : <VKAvatar />}
-    </span>
-  );
-}
-
-function Meta({ icon: Icon, children }) {
-  return (
-    <span className="social-pop-meta">
-      <Icon size={12} aria-hidden="true" />
-      {children}
+      <img src={src} alt="" />
     </span>
   );
 }
 
 function previewHandle(platform, data) {
+  if (platform === "resume") return data?.path || "";
   const username = (data?.username || "").replace(/^@/, "");
   if (!username) return "";
   if (platform === "linkedin") return `in/${username.replace(/^in\//, "")}`;
@@ -39,8 +29,8 @@ function SocialPreview({ platform, data, name }) {
   const [shotFailed, setShotFailed] = useState(false);
   useEffect(() => { setShotFailed(false); }, [data?.screenshot]);
   if (!data) return null;
+  const handle = previewHandle(platform, data);
   if (data.screenshot && !shotFailed) {
-    const handle = previewHandle(platform, data);
     return (
       <span className="social-shot">
         <span className="social-shot-frame">
@@ -60,137 +50,22 @@ function SocialPreview({ platform, data, name }) {
       </span>
     );
   }
-  if (platform === "github") {
-    return (
-      <>
-        <span className="social-pop-head">
-          <Avatar data={data} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-            <span className="social-pop-user">{data.username ? `@${data.username.replace(/^@/, "")}` : ""}</span>
-          </span>
-        </span>
-        {data.bio ? <span className="social-pop-bio">{data.bio}</span> : null}
-        {data.location ? <Meta icon={MapPin}>{data.location}</Meta> : null}
-      </>
-    );
-  }
-  if (platform === "leetcode") {
-    return (
-      <>
-        <span className="social-pop-band" aria-hidden="true" />
-        <span className="social-pop-head social-pop-overlap">
-          <Avatar data={data} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-            <span className="social-pop-user">{data.username ? `u/${data.username.replace(/^u\//, "")}` : ""}</span>
-          </span>
-        </span>
-        {data.bio ? <span className="social-pop-bio">{data.bio}</span> : null}
-        {[data.totalSolved, data.easy, data.medium, data.hard].some((value) => value != null) ? (
-          <>
-            <span className="social-pop-divider" aria-hidden="true" />
-            <span className="social-pop-stats">
-              {data.totalSolved != null ? <span><strong>{data.totalSolved}</strong> Solved</span> : null}
-              {data.easy != null ? <span><strong>{data.easy}</strong> Easy</span> : null}
-              {data.medium != null ? <span><strong>{data.medium}</strong> Medium</span> : null}
-              {data.hard != null ? <span><strong>{data.hard}</strong> Hard</span> : null}
-            </span>
-          </>
-        ) : null}
-      </>
-    );
-  }
-  if (platform === "linkedin") {
-    return (
-      <>
-        <span className="social-pop-cover" aria-hidden="true" />
-        <span className="social-pop-head social-pop-overlap-lg">
-          <Avatar data={data} size={56} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-            <span className="social-pop-user">{data.username ? `in/${data.username.replace(/^in\//, "")}` : ""}</span>
-          </span>
-        </span>
-        {data.headline ? <span className="social-pop-bio">{data.headline}</span> : null}
-        {data.location ? <Meta icon={MapPin}>{data.location}</Meta> : null}
-      </>
-    );
-  }
-  if (platform === "npm") {
-    return (
-      <>
-        <span className="social-pop-band" aria-hidden="true" />
-        <span className="social-pop-head social-pop-overlap">
-          <Avatar data={data} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-            {data.username ? <span className="social-pop-user">~{data.username.replace(/^~/, "")}</span> : null}
-          </span>
-        </span>
-        {data.packages?.length ? (
-          <span className="social-pop-bio">Open-source packages: {data.packages.join(", ")}.</span>
-        ) : data.bio ? (
-          <span className="social-pop-bio">{data.bio}</span>
-        ) : null}
-        {data.packageCount != null || data.downloads ? (
-          <>
-            <span className="social-pop-divider" aria-hidden="true" />
-            <span className="social-pop-stats">
-              {data.packageCount != null ? <span><strong>{data.packageCount}</strong> Packages</span> : null}
-              {data.downloads ? <span><strong>{data.downloads}</strong> Downloads</span> : null}
-            </span>
-          </>
-        ) : null}
-      </>
-    );
-  }
-  if (platform === "trailblazer") {
-    return (
-      <>
-        <span className="social-pop-band" aria-hidden="true" />
-        <span className="social-pop-head social-pop-overlap">
-          <Avatar data={data} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-            <span className="social-pop-user">{data.username ? data.username.replace(/^trailblazer\//, "") : ""}</span>
-          </span>
-        </span>
-        {data.bio ? <span className="social-pop-bio">{data.bio}</span> : null}
-      </>
-    );
-  }
-  if (platform === "discord" || platform === "devto") {
-    return (
-      <>
-        <span className="social-pop-band" aria-hidden="true" />
-        <span className="social-pop-head social-pop-overlap">
-          <Avatar data={data} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-            {data.username ? <span className="social-pop-user">@{data.username.replace(/^@/, "")}</span> : null}
-          </span>
-        </span>
-        {data.bio ? <span className="social-pop-bio">{data.bio}</span> : null}
-      </>
-    );
-  }
-  if (platform === "resume") {
-    return (
-      <>
-        <span className="social-pop-band" aria-hidden="true" />
-        <span className="social-pop-head social-pop-overlap">
-          <Avatar data={data} />
-          <span>
-            <span className="social-pop-name">{data.name || name}</span>
-          </span>
-        </span>
-        {data.subtitle ? <span className="social-pop-bio">{data.subtitle}</span> : null}
-        {data.path ? <Meta icon={FileText}>{data.path}</Meta> : null}
-      </>
-    );
-  }
-  return null;
+  const description = platform === "linkedin"
+    ? data.headline || data.bio
+    : platform === "resume"
+      ? data.subtitle || data.bio
+      : data.bio || data.headline || data.subtitle;
+  return (
+    <>
+      <span className="social-pop-banner" aria-hidden="true" />
+      <span className="social-pop-body">
+        <Avatar data={data} size={64} className="social-pop-portrait" />
+        <span className="social-pop-name">{data.name || name}</span>
+        {handle ? <span className="social-pop-user">{handle}</span> : null}
+        {description ? <span className="social-pop-bio">{description}</span> : null}
+      </span>
+    </>
+  );
 }
 
 export default function SocialButton({ platform, href, label, Icon, preview, activePreview, setActivePreview }) {
@@ -236,8 +111,8 @@ export default function SocialButton({ platform, href, label, Icon, preview, act
       const right = left + (viewport?.width ?? document.documentElement.clientWidth);
       const centeredLeft = anchor.left + (anchor.width - pop.offsetWidth) / 2;
       const fittedLeft = Math.max(left + pad, Math.min(centeredLeft, right - pad - pop.offsetWidth));
-      // Every social popover opens above its button; only horizontal clamping is needed.
-      pop.dataset.placement = "above";
+      // Every social popover opens below its button; only horizontal clamping is needed.
+      pop.dataset.placement = "below";
       pop.style.marginLeft = `${fittedLeft - centeredLeft}px`;
     };
     place();
@@ -319,7 +194,7 @@ export default function SocialButton({ platform, href, label, Icon, preview, act
       )}
       {open && preview ? (
         <span
-          className={`social-pop${platform === "linkedin" ? " has-cover" : ""}`}
+          className="social-pop"
           id={popId}
           role="tooltip"
           ref={popRef}

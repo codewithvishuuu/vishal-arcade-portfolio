@@ -36,21 +36,6 @@ export const fixtures = {
     location: "JH-Ranchi, India",
     timezone: "Asia/Kolkata",
   },
-  socials: {
-    leetcode: { username: "example", name: "Vishal Kumar", bio: "Solving DSA problems on LeetCode, one streak at a time.", totalSolved: 27, easy: 8, medium: 15, hard: 4, avatar: "" },
-    linkedin: { username: "example", name: "Vishal Kumar", headline: "Software Developer building for the web.", location: "India", avatar: "" },
-    npm: { username: "~example", name: "Vishal Kumar", packages: ["sample-package-one", "sample-package-two"], packageCount: 2, downloads: "1K+", avatar: "" },
-    trailblazer: { username: "example", name: "Vishal Kumar", bio: "My Salesforce Trailblazer profile: ratings, badges and certifications.", avatar: "" },
-  },
-  links: {
-    linkedin: "https://www.linkedin.com/in/example",
-    leetcode: "https://leetcode.com/example",
-    npm: "https://www.npmjs.com/~example",
-    x: "https://x.com/example",
-    trailblazer: "https://trailblazer.example.com/example",
-    email: "vishalkumar8674988@gmail.com",
-    resume: "",
-  },
   experience: [
     {
       id: "fixture-experience",
