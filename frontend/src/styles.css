@@ -3315,16 +3315,6 @@ html[data-focus-input="pointer"] .activity-orgs-wrap a:focus-visible { outline: 
 .contribution-row:is(:hover, :focus-visible) {
   background: var(--hover);
 }
-.contribution-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: 6px;
-  border-radius: 50%;
-}
-.dot-merged { background: #a78bfa; box-shadow: 0 0 6px rgba(167, 139, 250, 0.7); }
-.dot-open { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.7); }
-.dot-closed { background: #fb7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.7); }
 .contribution-main {
   flex: 1;
   min-width: 0;
@@ -9819,16 +9809,17 @@ html.dark .google-auth-button {
   gap: 10px;
   min-width: 0;
 }
-.contribution-dot {
+.contribution-status-icon {
   flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 0;
-  border-radius: 50%;
+  width: 16px;
+  height: 16px;
 }
-.dot-merged { background: #a855f7; box-shadow: 0 0 8px rgba(168, 85, 247, 0.4); }
-.dot-open { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); }
-.dot-closed { background: #f43f5e; box-shadow: 0 0 8px rgba(244, 63, 94, 0.4); }
+.status-merged { color: #8250df; }
+.status-open { color: #1a7f37; }
+.status-closed { color: #cf222e; }
+.dark .status-merged { color: #a371f7; }
+.dark .status-open { color: #3fb950; }
+.dark .status-closed { color: #f85149; }
 .contribution-title {
   display: block;
   min-width: 0;

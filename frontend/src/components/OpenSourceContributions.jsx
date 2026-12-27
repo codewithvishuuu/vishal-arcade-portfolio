@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { GitMerge, GitPullRequest, GitPullRequestClosed } from "lucide-react";
 import { GitHubIcon } from "./BrandIcons.jsx";
 
 const TABS = [
@@ -7,6 +8,12 @@ const TABS = [
   { id: "open", label: "Open" },
   { id: "closed", label: "Closed" },
 ];
+
+const STATUS_ICONS = {
+  merged: GitMerge,
+  open: GitPullRequest,
+  closed: GitPullRequestClosed,
+};
 
 const PAGE_SIZE = 4;
 
@@ -19,6 +26,7 @@ export default function OpenSourceContributions({ result, profileUrl, archive = 
   const rows = groups[tab];
   const visible = archive ? rows : rows.slice(0, PAGE_SIZE);
   const more = rows.length - visible.length;
+  const StatusIcon = STATUS_ICONS[tab];
   function switchTab(event, index) {
     const keys = { ArrowRight: (index + 1) % 3, ArrowLeft: (index + 2) % 3, Home: 0, End: 2 };
     if (!(event.key in keys)) return;
@@ -70,7 +78,7 @@ export default function OpenSourceContributions({ result, profileUrl, archive = 
                 <a className="contribution-row" href={row.url} target="_blank" rel="noreferrer">
                   <span className="contribution-divider" aria-hidden="true" />
                   <span className="contribution-line">
-                    <span className={`contribution-dot dot-${tab}`} aria-hidden="true" />
+                    <StatusIcon className={`contribution-status-icon status-${tab}`} size={16} aria-hidden="true" />
                     <span className="contribution-title">{row.title}</span>
                   </span>
                   <span className="contribution-meta">
