@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
-import { MapPin } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { FileText, MapPin } from "lucide-react";
 import VKAvatar from "./VKAvatar.jsx";
 
 /*
@@ -26,8 +26,40 @@ function Meta({ icon: Icon, children }) {
   );
 }
 
+function previewHandle(platform, data) {
+  const username = (data?.username || "").replace(/^@/, "");
+  if (!username) return "";
+  if (platform === "linkedin") return `in/${username.replace(/^in\//, "")}`;
+  if (platform === "leetcode") return `u/${username.replace(/^u\//, "")}`;
+  if (platform === "trailblazer") return username.replace(/^trailblazer\//, "");
+  return `@${username}`;
+}
+
 function SocialPreview({ platform, data, name }) {
+  const [shotFailed, setShotFailed] = useState(false);
+  useEffect(() => { setShotFailed(false); }, [data?.screenshot]);
   if (!data) return null;
+  if (data.screenshot && !shotFailed) {
+    const handle = previewHandle(platform, data);
+    return (
+      <span className="social-shot">
+        <span className="social-shot-frame">
+          <img
+            src={data.screenshot}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            onError={() => setShotFailed(true)}
+          />
+        </span>
+        <span className="social-shot-foot">
+          <strong>{name}</strong>
+          {handle ? <span>&nbsp;· {handle}</span> : null}
+        </span>
+      </span>
+    );
+  }
   if (platform === "github") {
     return (
       <>
@@ -121,7 +153,7 @@ function SocialPreview({ platform, data, name }) {
           <Avatar data={data} />
           <span>
             <span className="social-pop-name">{data.name || name}</span>
-            <span className="social-pop-user">{data.username ? `trailblazer/${data.username.replace(/^trailblazer\//, "")}` : ""}</span>
+            <span className="social-pop-user">{data.username ? data.username.replace(/^trailblazer\//, "") : ""}</span>
           </span>
         </span>
         {data.bio ? <span className="social-pop-bio">{data.bio}</span> : null}
@@ -140,6 +172,21 @@ function SocialPreview({ platform, data, name }) {
           </span>
         </span>
         {data.bio ? <span className="social-pop-bio">{data.bio}</span> : null}
+      </>
+    );
+  }
+  if (platform === "resume") {
+    return (
+      <>
+        <span className="social-pop-band" aria-hidden="true" />
+        <span className="social-pop-head social-pop-overlap">
+          <Avatar data={data} />
+          <span>
+            <span className="social-pop-name">{data.name || name}</span>
+          </span>
+        </span>
+        {data.subtitle ? <span className="social-pop-bio">{data.subtitle}</span> : null}
+        {data.path ? <Meta icon={FileText}>{data.path}</Meta> : null}
       </>
     );
   }
@@ -185,19 +232,13 @@ export default function SocialButton({ platform, href, label, Icon, preview, act
     const place = () => {
       const anchor = wrapRef.current.getBoundingClientRect();
       const pad = 12;
-      const gap = 10;
       const left = viewport?.offsetLeft ?? 0;
-      const top = viewport?.offsetTop ?? 0;
       const right = left + (viewport?.width ?? document.documentElement.clientWidth);
-      const bottom = top + (viewport?.height ?? window.innerHeight);
       const centeredLeft = anchor.left + (anchor.width - pop.offsetWidth) / 2;
       const fittedLeft = Math.max(left + pad, Math.min(centeredLeft, right - pad - pop.offsetWidth));
-      const below = bottom - anchor.bottom - gap - pad;
-      const above = anchor.top - top - gap - pad;
-      const flip = below < pop.scrollHeight + 2 && above > below;
-      pop.dataset.placement = flip ? "above" : "below";
+      // Every social popover opens above its button; only horizontal clamping is needed.
+      pop.dataset.placement = "above";
       pop.style.marginLeft = `${fittedLeft - centeredLeft}px`;
-      pop.style.maxHeight = `${Math.max(0, flip ? above : below)}px`;
     };
     place();
     window.addEventListener("scroll", place, { passive: true });

@@ -20,8 +20,8 @@ const profile = {
     github: "",
     linkedin: "https://www.linkedin.com/in/vishal-kumar-805248335",
     leetcode: "https://leetcode.com/u/codewithvishuuu/",
-    devto: "", // DEV Community profile URL; leave empty to keep the social button disabled
-    discord: "https://discord.gg/Cjm9gXnF", // Discord invite; leave empty to keep the social button disabled
+    devto: "https://dev.to/devvisshuuu", // DEV Community profile URL; leave empty to keep the social button disabled
+    discord: "https://discord.com/users/1330563524421881887", // Discord profile URL; leave empty to keep the social button disabled
     npm: "",
     x: "",
     trailblazer: "https://www.salesforce.com/trailblazer/y8st09uj4wx86uu47z",
@@ -260,16 +260,61 @@ const profile = {
     note: "Email is the fastest way to reach me.",
   },
 
-  // Optional preview data for the social hover cards. Empty fields hide
-  // that part of the card; never fill these with demo numbers for production.
+  // Preview data for the social hover cards in production; empty fields hide
+  // that part of the card, so never fill these with demo numbers.
   socials: {
-    github: { username: "", name: "", bio: "", location: "", avatar: "" },
-    leetcode: { username: "", name: "", bio: "", totalSolved: null, easy: null, medium: null, hard: null, avatar: "" },
-    linkedin: { username: "", name: "", headline: "", location: "", avatar: "" },
-    devto: { username: "", name: "", bio: "", avatar: "" },
+    github: {
+      username: "codewithvishuuu",
+      name: "Vishal Kumar",
+      bio: "Computer Science student building AI/ML and web projects.",
+      location: "JH-Ranchi, India",
+      avatar: "/avatars/portrait.webp",
+      screenshot: "/previews/github.png",
+    },
+    leetcode: {
+      username: "codewithvishuuu",
+      name: "Vishal Kumar",
+      bio: "Solving DSA problems and building AI/ML projects.",
+      avatar: "/avatars/portrait.webp",
+      screenshot: "/previews/leetcode.png",
+    },
+    linkedin: {
+      username: "vishal-kumar-805248335",
+      name: "Vishal Kumar",
+      headline: "BCA Student at DSPMU · AI/ML, Cloud & Full-Stack Dev",
+      location: "JH-Ranchi, India",
+      avatar: "/avatars/portrait.webp",
+      screenshot: "/previews/linkedin.png",
+    },
+    devto: {
+      username: "devvisshuuu",
+      url: "https://dev.to/devvisshuuu",
+      name: "Vishal Kumar",
+      bio: "Thoughts and tutorials on the things I build and break.",
+      avatar: "/avatars/portrait.webp",
+      screenshot: "/previews/dev.png",
+    },
     npm: { username: "", name: "", packages: [], packageCount: null, downloads: "", avatar: "" },
-    trailblazer: { username: "", name: "", bio: "", avatar: "" },
-    discord: { username: "", name: "", bio: "", avatar: "" },
+    trailblazer: {
+      username: "salesforce.com/trailblazer/y8st09uj4wx86uu47z",
+      name: "Vishal Kumar",
+      bio: "My Salesforce Trailblazer profile: badges, ranks & certifications.",
+      avatar: "/avatars/portrait.webp",
+      screenshot: "/previews/trailblazer.png",
+    },
+    discord: {
+      username: "visshuuu",
+      name: "Vishal Kumar",
+      bio: "Building AI & Cloud apps · Reach me for quick chats and collaborations.",
+      avatar: "/avatars/portrait.webp",
+      screenshot: "/previews/discord.png",
+    },
+    resume: {
+      name: "Vishal Kumar",
+      subtitle: "One-page résumé covering skills, projects, education, and experience.",
+      path: "/resume.pdf",
+      avatar: "/avatars/portrait.webp",
+    },
   },
 
   music: {
