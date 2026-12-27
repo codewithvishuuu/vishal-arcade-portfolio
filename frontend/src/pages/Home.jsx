@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Pause,
@@ -29,7 +29,7 @@ import OpenSourceContributions from "../components/OpenSourceContributions.jsx";
 import LastPlayed from "../components/LastPlayed.jsx";
 import HighlightCard from "../components/HighlightCard.jsx";
 import { GitHubIcon, LinkedInIcon, LeetCodeIcon, DevIcon, TrailblazerIcon, DiscordIcon } from "../components/BrandIcons.jsx";
-import SocialButton from "../components/SocialButton.jsx";
+import SocialButton, { SocialPreviewPopover } from "../components/SocialButton.jsx";
 import BookingButton from "../components/BookingButton.jsx";
 import HomeGuestbook from "../components/HomeGuestbook.jsx";
 import bookingFixture from "../data/booking-fixture.html?raw";
@@ -93,6 +93,8 @@ export default function Home() {
   const marqueeRef = useRef(null);
   const [marqueeDuration, setMarqueeDuration] = useState("48s");
   const [activePreview, setActivePreview] = useState(null);
+  const socialRowRef = useRef(null);
+  const socialPreviewId = useId();
 
   useEffect(() => {
     const track = marqueeRef.current;
@@ -162,11 +164,19 @@ export default function Home() {
               <p className="socials-label">
                 Here are my <strong>socials</strong>
               </p>
-              <div className="social-row">
+              <div className="social-row" ref={socialRowRef}>
                 {socials.map(({ platform, label, href, Icon, preview }) => (
                    <SocialButton key={platform} platform={platform} href={href} label={label} Icon={Icon}
-                     preview={preview} activePreview={activePreview} setActivePreview={setActivePreview} />
+                     preview={preview} activePreview={activePreview} setActivePreview={setActivePreview}
+                     previewId={socialPreviewId} />
                 ))}
+                <SocialPreviewPopover
+                  platform={activePreview}
+                  socials={socials}
+                  anchorRef={socialRowRef}
+                  setActivePreview={setActivePreview}
+                  previewId={socialPreviewId}
+                />
               </div>
             </div>
           ) : null}
