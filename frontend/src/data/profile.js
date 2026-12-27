@@ -7,7 +7,7 @@
 const profile = {
   identity: {
     name: "Vishal Kumar",
-    role: "Computer Science Student · AI/ML & Cloud",
+    role: "Software Developer · AI & Cloud",
     status: "Open to work",
     location: "JH-Ranchi, India",
     timezone: "Asia/Kolkata",
@@ -32,9 +32,9 @@ const profile = {
     resume: "", // legacy fallback; set resume.url below for new content
   },
 
-  // Supports **bold** inline markers.
+  // Supports **bold** inline markers and {{inline pill}} badges.
   intro:
-    "I'm Vishal Kumar, a Computer Science student focused on Artificial Intelligence, Machine Learning, and Cloud Computing. Interested in exploring emerging technologies, developing practical solutions, and understanding how technology can solve real-world challenges.",
+    "I build software that solves real problems, mostly across {{web apps}}, {{AI systems}}, and {{cloud infra}}. Lately that means full-stack apps with {{Python}} and {{React}}, GenAI & RAG workflows, and deployments on {{Google Cloud}}. I care most about **clean code**, **speed**, and **things that actually ship**.",
 
   // Shown below the bio; icons use the site's existing lucide family.
   chips: [
@@ -49,9 +49,9 @@ const profile = {
 
   // Supports **bold** inline markers.
   bullets: [
-    "**Currently:** Working on AI-powered projects and exploring cloud technologies.",
-    "**Exploring:** AWS, Google Cloud, Machine Learning, and automation.",
-    "**Interests:** Python, Java, Cloud Infrastructure, Networking, and Developer Tools.",
+    "**Currently:** Building full-stack applications and AI-powered tools using GenAI & RAG.",
+    "**Exploring:** Google Cloud, Cloud Run, Vertex AI, and scalable backend systems.",
+    "**Stack:** Python, Java, React, Spring Boot, SQL, and modern AI developer tools.",
   ],
 
   quote: "Stay curious. Keep experimenting. Think beyond limits.",

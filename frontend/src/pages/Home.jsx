@@ -5,19 +5,13 @@ import {
   Pause,
   Play,
   FileText,
-  Bot,
   Sparkles,
-  Wrench,
-  Shield,
   Globe,
   Layers,
-  Terminal,
   Code,
   FolderGit2,
   BrainCircuit,
   Cloud,
-  Server,
-  Network,
 } from "lucide-react";
 import profile from "../data/profile.js";
 import { Masthead } from "../components/SiteChrome.jsx";
@@ -43,24 +37,18 @@ import integrations from "../data/integrations.js";
 import { play } from "../lib/sound.js";
 import { isExternalHref, safeHref } from "../lib/safety.js";
 
-const CHIP_ICONS = {
-  sparkles: Sparkles,
-  bot: Bot,
-  wrench: Wrench,
-  shield: Shield,
-  globe: Globe,
-  layers: Layers,
-  terminal: Terminal,
-  code: Code,
-  brain: BrainCircuit,
-  cloud: Cloud,
-  server: Server,
-  network: Network,
+const INLINE_PILL_ICONS = {
+  "web apps": Globe,
+  "AI systems": BrainCircuit,
+  "cloud infra": Cloud,
+  Python: Code,
+  React: Layers,
+  "Google Cloud": Cloud,
 };
 
-/** Renders **bold**, *italic*, ==highlighted== and [label](url) segments. */
+/** Renders **bold**, *italic*, ==highlighted==, [label](url) and {{inline pill}} segments. */
 export function RichText({ text }) {
-  const parts = String(text).split(/(\*\*[^*]+\*\*|==[^=]+==|\[[^\]]+\]\([^)]+\)|\*[^*]+\*)/g).filter(Boolean);
+  const parts = String(text).split(/(\*\*[^*]+\*\*|==[^=]+==|\[[^\]]+\]\([^)]+\)|\{\{[^}]+\}\}|\*[^*]+\*)/g).filter(Boolean);
   return (
     <>
       {parts.map((part, index) => {
@@ -75,6 +63,17 @@ export function RichText({ text }) {
             <a key={index} className="inline-link" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
               {link[1]}
             </a>
+          );
+        }
+        const pill = part.match(/^\{\{([^}]+)\}\}$/);
+        if (pill) {
+          const label = pill[1];
+          const Icon = INLINE_PILL_ICONS[label] || Sparkles;
+          return (
+            <span key={index} className="inline-pill">
+              <Icon size={11} aria-hidden="true" />
+              {label}
+            </span>
           );
         }
         if (part.startsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
@@ -137,14 +136,6 @@ export default function Home() {
           <p className="lede">
             <RichText text={p.intro} />
           </p>
-          {p.chips?.length ? (
-            <ul className="intro-tech-tags" aria-label="Technologies">
-              {p.chips.map((chip) => {
-                const Icon = CHIP_ICONS[chip.icon] || Sparkles;
-                return <li key={chip.label} className="chip"><Icon size={13} aria-hidden="true" />{chip.label}</li>;
-              })}
-            </ul>
-          ) : null}
           {p.bullets?.length ? (
             <ul className="bullet-list">
               {p.bullets.map((bullet) => (
@@ -154,7 +145,6 @@ export default function Home() {
               ))}
             </ul>
           ) : null}
-          {p.quote ? <p className="intro-quote"><em>{p.quote}</em></p> : null}
           <div className="cta-row">
             {integrations.booking.url ? (
                <BookingButton integration={integrations.booking} fixture={bookingFixture} />

@@ -872,6 +872,35 @@ html.dark .command-button {
   line-height: 24.375px;
   color: var(--prose);
 }
+.lede strong {
+  color: var(--heading);
+  font-weight: 600;
+}
+.inline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 6px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--fg-strong);
+  font-size: 0.82em;
+  font-weight: 500;
+  line-height: 1.45;
+  vertical-align: 0.08em;
+  white-space: nowrap;
+}
+.inline-pill svg {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+}
+html.dark .inline-pill {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: #111113;
+}
 
 .page-lede {
   margin: 0 0 18px;
@@ -8976,33 +9005,8 @@ html.dark .masthead-controls .theme-toggle-wrap .icon-button::before {
   to { opacity: 1; transform: rotate(0) scale(1); }
 }
 
-.intro-tech-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.intro-tech-tags .chip {
-  height: 29px;
-  gap: 6px;
-  padding: 0 9px;
-  border-color: var(--line-strong);
-  border-radius: 7px;
-  background: var(--card);
-  color: var(--fg-strong);
-  font-size: 11px;
-  font-weight: 600;
-  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
-}
-.intro-tech-tags .chip svg { flex: none; color: var(--accent); }
-@media (hover: hover) and (pointer: fine) {
-  .intro-tech-tags .chip:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--accent-soft); }
-}
 .intro-section .bullet-list { gap: 10px; margin-top: 20px; }
 .intro-section .bullet-list li::before { border-left-color: var(--accent); }
-.intro-quote { margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .intro-section .cta-row { gap: 9px; margin-top: 22px; }
 .intro-section .cta-row .button {
   justify-content: center;
