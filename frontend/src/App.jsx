@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider, useTheme } from "./lib/theme.jsx";
 import { CommandProvider } from "./lib/command.jsx";
 import { play } from "./lib/sound.js";
@@ -185,6 +186,7 @@ export default function App() {
         <Terminal />
         <CommandPalette open={paletteOpen} onClose={closePalette} />
       </CommandProvider>
+      <Analytics />
     </ThemeProvider>
   );
 }
