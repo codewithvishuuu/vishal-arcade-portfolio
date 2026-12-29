@@ -33,12 +33,12 @@ function ScrollManager() {
         if (target) {
           target.scrollIntoView({ block: "start" });
         } else {
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         }
       });
       return () => cancelAnimationFrame(frame);
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     return undefined;
   }, [pathname, hash]);
 
@@ -169,7 +169,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/projects" element={<Projects />} />
-              <Route path="/projects/:projectId" element={<ProjectDetail />} />
+              <Route path="/projects/:slug" element={<ProjectDetail />} />
               <Route path="/experience" element={<Experience />} />
               <Route path="/shenanigans" element={<Shenanigans />} />
               <Route path="/blogs" element={<Blogs />} />
