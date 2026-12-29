@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun, Command } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useTheme } from "../lib/theme.jsx";
 
 export function formatClock(date = new Date()) {
@@ -61,12 +62,22 @@ export function ThemeToggle({ compact = false }) {
   );
 }
 
-export function BackButton({ onClick }) {
+export function BackButton({ onClick, to }) {
+  const icon = (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+  if (to) {
+    return (
+      <Link className="back-button" to={to} aria-label="Go back">
+        {icon}
+      </Link>
+    );
+  }
   return (
     <button className="back-button" type="button" onClick={onClick} aria-label="Go back">
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-        <path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      {icon}
     </button>
   );
 }

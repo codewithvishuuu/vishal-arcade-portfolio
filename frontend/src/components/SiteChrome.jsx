@@ -281,7 +281,6 @@ export function Masthead({ profile, onOpenCommand }) {
 
 export function PageHeader({ title, subtitle, fallback = "/", backTo, onOpenCommand, bannerVariant = null, className = "", showClock = true }) {
   const navigate = useNavigate();
-  const canGoBack = (window.history.state?.idx ?? 0) > 0;
   return (
     <>
       {bannerVariant ? (
@@ -294,7 +293,10 @@ export function PageHeader({ title, subtitle, fallback = "/", backTo, onOpenComm
       <header className={`masthead page-masthead ${className}`}>
         <div className="masthead-inner">
           <div className="page-identity">
-            <BackButton onClick={() => (backTo ? navigate(backTo) : canGoBack ? navigate(-1) : navigate(fallback))} />
+            <BackButton
+              to={backTo}
+              onClick={() => navigate(fallback)}
+            />
             <div className="page-identity-copy">
               <h1>{title}</h1>
               {subtitle ? <p>{subtitle}</p> : null}

@@ -21,7 +21,7 @@ import SectionHead from "../components/SectionHead.jsx";
 import Reveal from "../components/Reveal.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ExperienceList from "../components/ExperienceList.jsx";
-import ProjectCard from "../components/ProjectCard.jsx";
+import { ProjectGrid } from "../components/ProjectCard.jsx";
 import GitHubActivity from "../components/GitHubActivity.jsx";
 import { login, useGitHub } from "../lib/github.js";
 import SkillIcon from "../components/SkillIcon.jsx";
@@ -192,33 +192,28 @@ export default function Home() {
           <Reveal className="experience-reveal">
             <ExperienceList items={p.experience} />
           </Reveal>
-          <Link className="experience-archive-link" to="/experience">
-            <span>View All <ArrowUpRight size={14} aria-hidden="true" /></span>
-          </Link>
+          <div className="experience-view-all">
+            <Link className="projects-view-all" to="/experience">
+              <span className="projects-view-all-deco" aria-hidden="true" />
+              {"View All"}
+            </Link>
+          </div>
           <span className="experience-rule" aria-hidden="true" />
         </section>
       ) : null}
 
       {homeProjects.length ? (
-        <section className="section" id="projects">
+        <section className="section projects-home" id="projects">
           <SectionHead title="Projects" />
-          <Reveal>
-            <div className="project-grid">
-              {homeProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
-          </Reveal>
+          <div className="projects-content">
+            <Reveal>
+              <ProjectGrid projects={homeProjects} />
+            </Reveal>
+          </div>
           <div className="section-view-all">
             <Link className="projects-view-all" to="/projects">
               <span className="projects-view-all-deco" aria-hidden="true" />
-              <span className="projects-view-all-inner">
-                View All
-                <svg className="projects-view-all-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <line x1="7" y1="17" x2="17" y2="7" />
-                  <polyline points="7 7 17 7 17 17" />
-                </svg>
-              </span>
+              {"View All"}
             </Link>
           </div>
         </section>
