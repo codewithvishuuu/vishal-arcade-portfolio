@@ -16,7 +16,7 @@ export const siteConfig = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt: "Vishal Kumar — Full-Stack, AI/ML & Cloud Developer (@codewithvishuuu)",
-  personImage: "/vishal-kumar.jpg",
+  personImage: "/avatars/anime.webp",
   twitterCard: "summary_large_image",
   sameAs: [
     "https://github.com/codewithvishuuu",
