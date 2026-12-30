@@ -7,7 +7,7 @@
 const profile = {
   identity: {
     name: "Vishal Kumar",
-    role: "Software Developer · AI & Cloud",
+    role: "Full-Stack & AI/ML Developer",
     status: "Open to work",
     location: "JH-Ranchi, India",
     timezone: "Asia/Kolkata",
