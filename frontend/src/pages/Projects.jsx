@@ -1,6 +1,7 @@
 import { FolderGit2 } from "lucide-react";
 import profile from "../data/profile.js";
 import { PageHeader } from "../components/SiteChrome.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import { useOpenCommand } from "../lib/command.jsx";
 import { ProjectGrid } from "../components/ProjectCard.jsx";
 import EmptyState from "../components/EmptyState.jsx";
@@ -10,6 +11,7 @@ export default function Projects() {
 
   return (
     <>
+      <PageMeta />
       <PageHeader
         title="All Projects"
         subtitle="Full Project Archive"

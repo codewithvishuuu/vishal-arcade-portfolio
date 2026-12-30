@@ -1,5 +1,6 @@
 import profile from "../data/profile.js";
 import { PageHeader } from "../components/SiteChrome.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import { useOpenCommand } from "../lib/command.jsx";
 import ExperienceList from "../components/ExperienceList.jsx";
 import SectionHead from "../components/SectionHead.jsx";
@@ -9,6 +10,7 @@ export default function Experience() {
 
   return (
     <div className="experience-archive">
+      <PageMeta />
       <PageHeader title="All Experiences" subtitle="Full Experience Archive" onOpenCommand={openCommand} showClock={false} />
       <main id="main" className="main">
         <section className="section experience-archive-list" aria-label="Experience archive">

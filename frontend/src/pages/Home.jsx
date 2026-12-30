@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import profile from "../data/profile.js";
 import { Masthead } from "../components/SiteChrome.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import PixelBanner from "../components/PixelBanner.jsx";
 import { useOpenCommand } from "../lib/command.jsx";
 import SectionHead from "../components/SectionHead.jsx";
@@ -130,6 +131,7 @@ export default function Home() {
 
   return (
     <>
+      <PageMeta />
       <PixelBanner />
       <Masthead profile={p} onOpenCommand={openCommand} />
       <main id="main" className="main">

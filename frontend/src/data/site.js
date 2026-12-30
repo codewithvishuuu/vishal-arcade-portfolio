@@ -1,27 +1,30 @@
 import profile from "./profile.js";
 
-/**
- * Central SEO/domain configuration.
- *
- * The final custom domain is not decided yet, so SITE_ORIGIN stays empty
- * instead of inventing one. Set VITE_SITE_URL at build time (or connect the
- * domain on Vercel, which provides VERCEL_PROJECT_PRODUCTION_URL) and
- * canonical URLs, Open Graph URLs, robots.txt and sitemap.xml update together.
- */
-export const SITE_ORIGIN = "";
+export const SITE_ORIGIN = "https://codewithvishuuu.dev";
+export const SITE_LASTMOD = "2026-12-30";
 
 export const siteConfig = {
-  name: profile.identity.name,
-  title: profile.meta.title,
-  description: profile.meta.description,
+  name: "Vishal Kumar",
+  handle: "codewithvishuuu",
+  title: "Vishal Kumar — Full-Stack, AI/ML & Cloud Developer (@codewithvishuuu)",
+  description:
+    "Vishal Kumar (@codewithvishuuu) — BCA student at DSPMU, Ranchi — builds full-stack, AI/ML and cloud projects: VELOUR, POLITE CHAOS, NEXUS, Editorial Studio and CineMatch.",
   language: "en",
   locale: "en_US",
   themeColor: "#fbfaf7",
   ogImage: "/og-image.jpg",
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: `${profile.identity.name} — ${profile.identity.role}`,
+  ogImageAlt: "Vishal Kumar — Full-Stack, AI/ML & Cloud Developer (@codewithvishuuu)",
+  personImage: "/vishal-kumar.jpg",
   twitterCard: "summary_large_image",
+  sameAs: [
+    "https://github.com/codewithvishuuu",
+    "https://dev.to/devvisshuuu",
+    "https://www.credly.com/users/vishal-kumar.24e6c7a0",
+    "https://www.salesforce.com/trailblazer/y8st09uj4wx86uu47z",
+    "https://www.linkedin.com/in/vishal-kumar-805248335",
+  ],
 };
 
 export function normalizeOrigin(value) {
@@ -36,9 +39,9 @@ export function normalizeOrigin(value) {
   }
 }
 
-/** Prefer the configured domain, then the central constant, then a real runtime/Vercel origin. */
+/** Canonical origin is fixed to the portfolio domain; arguments remain for backwards-compatible callers. */
 export function resolveOrigin(configured = "", fallback = "") {
-  return normalizeOrigin(configured) || normalizeOrigin(SITE_ORIGIN) || normalizeOrigin(fallback);
+  return normalizeOrigin(SITE_ORIGIN) || normalizeOrigin(configured) || normalizeOrigin(fallback);
 }
 
 export function absoluteUrl(pathname, origin = "") {
@@ -48,68 +51,73 @@ export function absoluteUrl(pathname, origin = "") {
   return base ? `${base}${path}` : path;
 }
 
-const pageTitle = (label) => `${label} · ${profile.identity.name}`;
+const pageTitle = (label) => `${label} — ${siteConfig.name} (@${siteConfig.handle})`;
 
 const ROUTES = [
   {
     path: "/",
     label: "",
     description: siteConfig.description,
-    ogType: "profile",
+    ogType: "website",
     schemaType: "ProfilePage",
   },
   {
     path: "/projects",
     label: "Projects",
-    description: "Projects by Vishal Kumar spanning AI/ML, cloud computing, and developer tools.",
+    description:
+      "Projects by Vishal Kumar (@codewithvishuuu): VELOUR, POLITE CHAOS, NEXUS and Editorial Studio — full-stack, AI/ML and cloud web apps.",
     schemaType: "CollectionPage",
   },
   {
     path: "/experience",
-    label: "Experience",
-    description: "Experience and impact archive for Vishal Kumar, a Computer Science student focused on AI/ML and cloud computing.",
+    label: "Experience & Impact",
+    description:
+      "Experience and impact archive for Vishal Kumar (@codewithvishuuu), Software Developer & BCA student at DSPMU, Ranchi.",
     schemaType: "CollectionPage",
   },
   {
     path: "/shenanigans",
     label: "Shenanigans",
-    description: "Weekend experiments, CLI tools, and side projects by Vishal Kumar.",
+    description: "Weekend experiments, CLI tools and side projects by Vishal Kumar (@codewithvishuuu).",
     schemaType: "CollectionPage",
   },
   {
     path: "/blogs",
     label: "Blogs",
-    description: "Thoughts, notes, and tutorials by Vishal Kumar on the things he builds and breaks.",
+    description: "Thoughts, notes and tutorials by Vishal Kumar (@codewithvishuuu) on the things he builds and breaks.",
     schemaType: "CollectionPage",
   },
   {
     path: "/guestbook",
     label: "Guestbook",
-    description: "Leave a public note for Vishal Kumar and other visitors in the guestbook.",
+    description: "Leave a public note for Vishal Kumar (@codewithvishuuu) and other visitors in the guestbook.",
     schemaType: "WebPage",
   },
   {
     path: "/resume",
     label: "Resume",
-    description: "One-page résumé of Vishal Kumar, a Computer Science student focused on AI, machine learning, and cloud computing.",
+    description:
+      "One-page résumé of Vishal Kumar (@codewithvishuuu), full-stack, AI/ML and cloud developer and BCA student at DSPMU, Ranchi.",
     schemaType: "WebPage",
   },
   {
     path: "/highlights",
     label: "Highlights",
-    description: "Moments, milestones, and recognition from Vishal Kumar's projects and work.",
+    description:
+      "Certifications, milestones and recognition from Vishal Kumar (@codewithvishuuu), including Google Cloud, Cisco and Kaggle credentials.",
     schemaType: "CollectionPage",
   },
   {
     path: "/contact",
     label: "Contact",
-    description: "Contact Vishal Kumar by email or public social channels for opportunities and collaborations.",
+    description:
+      "Contact Vishal Kumar (@codewithvishuuu) by email or public social channels for opportunities and collaborations.",
     schemaType: "ContactPage",
   },
   {
     path: "/pull-requests",
     label: "Pull Requests",
-    description: "Open source pull requests and contributions by Vishal Kumar on GitHub.",
+    description: "Open source pull requests and contributions by Vishal Kumar (@codewithvishuuu) on GitHub.",
     schemaType: "CollectionPage",
   },
 ];
@@ -124,10 +132,15 @@ function metaFor(route, path) {
   return {
     path,
     canonicalPath: path,
+    canonicalUrl: absoluteUrl(path, SITE_ORIGIN),
     title: route.path === "/" ? siteConfig.title : pageTitle(route.label),
     description: route.description,
     ogType: route.ogType || "website",
     schemaType: route.schemaType || "WebPage",
+    image: siteConfig.ogImage,
+    imageAlt: siteConfig.ogImageAlt,
+    imageWidth: siteConfig.ogImageWidth,
+    imageHeight: siteConfig.ogImageHeight,
     indexable: true,
   };
 }
@@ -141,27 +154,37 @@ export function getRouteMeta(pathname = "/") {
   if (path.startsWith("/projects/")) {
     const project = profile.projects.find((item) => `/projects/${item.id}` === path);
     if (project) {
-      const description = String(project.tagline || project.description || `A project by ${profile.identity.name}.`)
+      const description = String(project.description || project.tagline || `A project by ${profile.identity.name}.`)
         .replace(/[*=]/g, "")
         .trim()
         .slice(0, 300);
       return {
         path,
         canonicalPath: path,
+        canonicalUrl: absoluteUrl(path, SITE_ORIGIN),
         title: pageTitle(project.name),
         description,
         ogType: "article",
         schemaType: "WebPage",
+        image: project.cover || project.image || siteConfig.ogImage,
+        imageAlt: project.coverAlt || project.imageAlt || `${project.name} preview`,
+        imageWidth: project.cover || project.image ? 1440 : siteConfig.ogImageWidth,
+        imageHeight: project.cover || project.image ? 900 : siteConfig.ogImageHeight,
         indexable: true,
       };
     }
     return {
       path,
       canonicalPath: null,
+      canonicalUrl: null,
       title: pageTitle("Project not found"),
-      description: "The project you were looking for could not be found on Vishal Kumar's portfolio.",
+      description: `The project you were looking for could not be found on ${profile.identity.name}'s portfolio.`,
       ogType: "website",
       schemaType: "WebPage",
+      image: siteConfig.ogImage,
+      imageAlt: siteConfig.ogImageAlt,
+      imageWidth: siteConfig.ogImageWidth,
+      imageHeight: siteConfig.ogImageHeight,
       indexable: false,
     };
   }
@@ -169,113 +192,104 @@ export function getRouteMeta(pathname = "/") {
   return {
     path,
     canonicalPath: null,
+    canonicalUrl: null,
     title: pageTitle("Page not found"),
-    description: "The page you were looking for could not be found on Vishal Kumar's portfolio.",
+    description: `The page you were looking for could not be found on ${profile.identity.name}'s portfolio.`,
     ogType: "website",
     schemaType: "WebPage",
+    image: siteConfig.ogImage,
+    imageAlt: siteConfig.ogImageAlt,
+    imageWidth: siteConfig.ogImageWidth,
+    imageHeight: siteConfig.ogImageHeight,
     indexable: false,
   };
 }
 
+/** Sitemap routes: home, projects archive, experience archive and every real project detail page. */
 export function publicRoutes() {
   return [
-    ...ROUTES.map((route) => route.path),
+    "/",
+    "/projects",
+    "/experience",
     ...profile.projects.map((project) => `/projects/${project.id}`),
   ];
 }
 
-function socialProfiles() {
-  const { links } = profile;
-  return [
-    links.github, links.linkedin, links.leetcode, links.devto, links.npm,
-    links.x, links.trailblazer, links.discord, links.website,
-  ].filter((value) => typeof value === "string" && /^https?:\/\//i.test(value));
-}
-
-/** JSON-LD graph: Person + WebSite + the current page (ProfilePage/CollectionPage/WebPage). */
-export function buildStructuredData(meta, origin = "") {
-  const base = normalizeOrigin(origin);
-  const home = absoluteUrl("/", base);
-  const pageUrl = absoluteUrl(meta.canonicalPath || meta.path, base);
-  const personId = `${home}#person`;
-  const websiteId = `${home}#website`;
-  const image = absoluteUrl(profile.identity.avatar, base);
-  const sameAs = socialProfiles();
-
-  const person = {
-    "@type": "Person",
-    "@id": personId,
-    name: profile.identity.name,
-    url: home,
-    image,
-    jobTitle: profile.identity.role,
-    description: profile.intro,
-    knowsAbout: (profile.chips || []).map((chip) => chip.label).filter(Boolean),
-    ...(profile.links.email ? { email: profile.links.email } : {}),
-    ...(sameAs.length ? { sameAs } : {}),
-  };
+/** JSON-LD graph: WebSite + Person + ItemList of all real profile projects. */
+export function buildStructuredData() {
+  const personId = `${SITE_ORIGIN}/#person`;
+  const websiteId = `${SITE_ORIGIN}/#website`;
 
   const website = {
     "@type": "WebSite",
     "@id": websiteId,
+    url: `${SITE_ORIGIN}/`,
     name: siteConfig.name,
-    url: home,
-    description: siteConfig.description,
-    inLanguage: siteConfig.language,
-    publisher: { "@id": personId },
+    alternateName: [siteConfig.handle, "codewithvishuuu.dev"],
   };
 
-  const webpage = {
-    "@type": meta.schemaType || "WebPage",
-    "@id": `${pageUrl}#webpage`,
-    url: pageUrl,
-    name: meta.title,
-    description: meta.description,
-    isPartOf: { "@id": websiteId },
-    about: { "@id": personId },
-    inLanguage: siteConfig.language,
-    primaryImageOfPage: {
-      "@type": "ImageObject",
-      url: absoluteUrl(siteConfig.ogImage, base),
-      width: siteConfig.ogImageWidth,
-      height: siteConfig.ogImageHeight,
+  const person = {
+    "@type": "Person",
+    "@id": personId,
+    name: siteConfig.name,
+    alternateName: [siteConfig.handle],
+    url: `${SITE_ORIGIN}/`,
+    jobTitle: "Software Developer & BCA Student",
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: "Dr. Shyama Prasad Mukherjee University, Ranchi",
     },
-    ...(meta.schemaType === "ProfilePage" ? { mainEntity: { "@id": personId } } : {}),
+    image: absoluteUrl(siteConfig.personImage, SITE_ORIGIN),
+    sameAs: [...siteConfig.sameAs],
   };
 
-  return { "@context": "https://schema.org", "@graph": [person, website, webpage] };
+  const itemList = {
+    "@type": "ItemList",
+    "@id": `${SITE_ORIGIN}/#projects`,
+    name: `${siteConfig.name} Projects`,
+    numberOfItems: profile.projects.length,
+    itemListElement: profile.projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${SITE_ORIGIN}/projects/${project.id}`,
+      name: project.name,
+      description: project.description,
+      image: absoluteUrl(project.cover || project.image, SITE_ORIGIN),
+    })),
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [website, person, itemList],
+  };
 }
 
 const xmlEscape = (value) => String(value)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-export function buildRobots(origin = "") {
-  const base = normalizeOrigin(origin);
+export function buildRobots(origin = SITE_ORIGIN) {
+  const base = normalizeOrigin(origin) || SITE_ORIGIN;
   return [
     "User-agent: *",
     "Allow: /",
-    "Disallow: /api/",
-    ...(base ? ["", `Sitemap: ${base}/sitemap.xml`] : []),
+    "",
+    `Sitemap: ${base}/sitemap.xml`,
     "",
   ].join("\n");
 }
 
-export function buildSitemap(origin = "", lastmod = new Date().toISOString().slice(0, 10)) {
-  const base = normalizeOrigin(origin);
-  const routes = base
-    ? publicRoutes().map((path) => [
-      "  <url>",
-      `    <loc>${xmlEscape(absoluteUrl(path, base))}</loc>`,
-      `    <lastmod>${xmlEscape(lastmod)}</lastmod>`,
-      "  </url>",
-    ].join("\n"))
-    : [];
+export function buildSitemap(origin = SITE_ORIGIN, lastmod = SITE_LASTMOD) {
+  const base = normalizeOrigin(origin) || SITE_ORIGIN;
+  const routes = publicRoutes().map((path) => [
+    "  <url>",
+    `    <loc>${xmlEscape(absoluteUrl(path, base))}</loc>`,
+    `    <lastmod>${xmlEscape(lastmod || SITE_LASTMOD)}</lastmod>`,
+    "  </url>",
+  ].join("\n"));
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    base
-      ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-      : '<!-- Set VITE_SITE_URL (or deploy on Vercel) to populate absolute sitemap URLs. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...routes,
     "</urlset>",
     "",

@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { ExternalLink, ImageIcon } from "lucide-react";
 import profile from "../data/profile.js";
 import { PageHeader } from "../components/SiteChrome.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import { useOpenCommand } from "../lib/command.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { GitHubIcon } from "../components/BrandIcons.jsx";
@@ -18,6 +19,7 @@ export default function ProjectDetail() {
   if (!project) {
     return (
       <>
+        <PageMeta />
         <PageHeader title="Project not found" subtitle="Projects" fallback="/" backTo="/" onOpenCommand={openCommand} />
         <main id="main" className="main">
           <section className="section">
@@ -40,6 +42,7 @@ export default function ProjectDetail() {
 
   return (
     <>
+      <PageMeta />
       <PageHeader
         title={project.name}
         subtitle={`Projects/${project.name}`}

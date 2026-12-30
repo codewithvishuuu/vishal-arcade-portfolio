@@ -52,7 +52,8 @@ export function applyRouteSeo(pathname, origin) {
     origin || (typeof window !== "undefined" ? window.location.origin : ""),
   );
   const url = absoluteUrl(meta.canonicalPath || meta.path, runtimeOrigin);
-  const image = absoluteUrl(siteConfig.ogImage, runtimeOrigin);
+  const image = absoluteUrl(meta.image || siteConfig.ogImage, runtimeOrigin);
+  const imageAlt = meta.imageAlt || siteConfig.ogImageAlt;
 
   document.title = meta.title;
 
@@ -67,15 +68,15 @@ export function applyRouteSeo(pathname, origin) {
   setMeta("property", "og:description", meta.description);
   setMeta("property", "og:url", meta.indexable ? url : null);
   setMeta("property", "og:image", image);
-  setMeta("property", "og:image:width", String(siteConfig.ogImageWidth));
-  setMeta("property", "og:image:height", String(siteConfig.ogImageHeight));
-  setMeta("property", "og:image:alt", siteConfig.ogImageAlt);
+  setMeta("property", "og:image:width", meta.imageWidth ? String(meta.imageWidth) : "");
+  setMeta("property", "og:image:height", meta.imageHeight ? String(meta.imageHeight) : "");
+  setMeta("property", "og:image:alt", imageAlt);
 
   setMeta("name", "twitter:card", siteConfig.twitterCard);
   setMeta("name", "twitter:title", meta.title);
   setMeta("name", "twitter:description", meta.description);
   setMeta("name", "twitter:image", image);
-  setMeta("name", "twitter:image:alt", siteConfig.ogImageAlt);
+  setMeta("name", "twitter:image:alt", imageAlt);
 
   setStructuredData(meta.indexable ? buildStructuredData(meta, runtimeOrigin) : null);
   return meta;

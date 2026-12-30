@@ -4,9 +4,10 @@ import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider, useTheme } from "./lib/theme.jsx";
 import { CommandProvider } from "./lib/command.jsx";
 import { play } from "./lib/sound.js";
-import { applyRouteSeo } from "./lib/seo.js";
+import { getRouteMeta } from "./data/site.js";
 import profile from "./data/profile.js";
 import { SiteChrome, Footer } from "./components/SiteChrome.jsx";
+import PageMeta from "./components/PageMeta.jsx";
 import Terminal from "./components/Terminal.jsx";
 import CommandPalette from "./components/CommandPalette.jsx";
 import Home from "./pages/Home.jsx";
@@ -48,7 +49,7 @@ function ScrollManager() {
 function TitleManager() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const { title: routeTitle } = applyRouteSeo(pathname);
+    const { title: routeTitle } = getRouteMeta(pathname);
     let welcomeTimer = null;
     const applyRouteTitle = () => {
       document.title = routeTitle;
@@ -162,6 +163,7 @@ export default function App() {
     <ThemeProvider>
       <CommandProvider value={openPalette}>
         <ScrollManager />
+        <PageMeta />
         <TitleManager />
         <ShortcutManager disabled={paletteOpen} />
         <SiteChrome onOpenCommand={openPalette}>
