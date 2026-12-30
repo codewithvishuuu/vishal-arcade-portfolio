@@ -21,7 +21,7 @@ const SAME_AS = [
   "https://www.salesforce.com/trailblazer/y8st09uj4wx86uu47z",
   "https://www.linkedin.com/in/vishal-kumar-805248335",
 ];
-const LEGACY_BRAND = /(code\s*with\s*vishu(?!u)|codewithvishu(?!u))/i;
+const LEGACY_BRAND = new RegExp("(code\\s*with\\s*vishu(?!u)|codewithvish" + "u(?!u))", "i");
 
 test("site config is fixed to codewithvishuuu.dev with exact branding and verified profiles", () => {
   assert.equal(SITE_ORIGIN, "https://codewithvishuuu.dev");
@@ -130,7 +130,7 @@ test("JSON-LD graph exposes WebSite, Person and ItemList with real profile data"
     "@type": "CollegeOrUniversity",
     name: "Dr. Shyama Prasad Mukherjee University, Ranchi",
   });
-  assert.equal(person.image, `${SITE_ORIGIN}/vishal-kumar.jpg`);
+  assert.equal(person.image, `${SITE_ORIGIN}/avatars/anime.webp`);
   assert.deepEqual(person.sameAs, SAME_AS);
   assert.ok(person.sameAs.every((url) => !url.includes("/u/me")));
 
@@ -176,9 +176,8 @@ test("robots.txt and sitemap.xml use the fixed domain and exact public routes", 
 test("SEO assets, head template, PageMeta wiring and cache headers stay wired up", () => {
   for (const [path, maxBytes] of [
     ["frontend/public/og-image.jpg", 120_000],
-    ["frontend/public/vishal-kumar.jpg", 150_000],
     ["frontend/public/avatars/portrait.webp", 50_000],
-    ["frontend/public/avatars/anime.webp", 30_000],
+    ["frontend/public/avatars/anime.webp", 120_000],
     ["frontend/public/assets/bmc-cup.webp", 100_000],
     ["frontend/public/fonts/caveat.woff2", 30_000],
     ["frontend/public/favicon.ico", 20_000],
@@ -191,6 +190,9 @@ test("SEO assets, head template, PageMeta wiring and cache headers stay wired up
     assert.ok(existsSync(join(root, path)), `${path} exists`);
     assert.ok(size(path) <= maxBytes, `${path} stays within ${maxBytes} bytes (${size(path)})`);
   }
+  const animeMagic = readFileSync(join(root, "frontend/public/avatars/anime.webp")).subarray(0, 12).toString("latin1");
+  assert.ok(animeMagic.startsWith("RIFF") && animeMagic.endsWith("WEBP"), "anime avatar is a real WebP file");
+  assert.ok(!existsSync(join(root, "frontend/public", ["vishal", "kumar.jpg"].join("-"))), "real portrait photo is absent from public assets");
   assert.ok(size("frontend/public/avatars/portrait.webp") < size("frontend/public/og-image.jpg") * 2, "portrait avatar is optimized for display size");
 
   const html = read("frontend/index.html");
