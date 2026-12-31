@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "../lib/hooks.js";
 import { useTheme } from "../lib/theme.jsx";
 import { Clock } from "./Controls.jsx";
-import { createWindmillScene } from "./windmillScene.js";
+import WindmillBanner from "./WindmillBanner.jsx";
 
 const W = 320;
 const H = 110;
@@ -16,6 +16,10 @@ function seeded(seed) {
 }
 
 export default function PixelBanner({ variant = "home" }) {
+  return variant === "contact" ? <ContactBanner /> : <WindmillBanner />;
+}
+
+function ContactBanner() {
   const canvasRef = useRef(null);
   const { dark } = useTheme();
   const reduced = useReducedMotion();
@@ -23,19 +27,6 @@ export default function PixelBanner({ variant = "home" }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    if (variant !== "contact") {
-      const draw = createWindmillScene(canvas, dark);
-      const startedAt = performance.now();
-      draw(0);
-      if (reduced) return undefined;
-      let frameId;
-      const frame = (now) => {
-        draw((now - startedAt) / 1000);
-        frameId = requestAnimationFrame(frame);
-      };
-      frameId = requestAnimationFrame(frame);
-      return () => cancelAnimationFrame(frameId);
-    }
 
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -151,11 +142,11 @@ export default function PixelBanner({ variant = "home" }) {
     if (reduced) return undefined;
     const timer = setInterval(frame, 90);
     return () => clearInterval(timer);
-  }, [dark, reduced, variant]);
+  }, [dark, reduced]);
 
   return (
-    <div className={`banner ${variant === "contact" ? "banner-contact" : "banner-windmill"}`} aria-hidden="true">
-      <canvas ref={canvasRef} width={variant === "contact" ? W : 240} height={variant === "contact" ? H : 84} className="banner-canvas" />
+    <div className="banner banner-contact" aria-hidden="true">
+      <canvas ref={canvasRef} width={W} height={H} className="banner-canvas" />
       <div className="banner-fade banner-fade-bottom" />
       <div className="banner-fade banner-fade-left" />
       <div className="banner-fade banner-fade-right" />
