@@ -61,9 +61,23 @@ function publicEntry(row) {
 }
 
 async function client() {
-  const supabase = await getSupabase();
-  if (!supabase) throw new GuestbookError(supabaseConfigProblem, 503, true);
+  let supabase = null;
+  try {
+    supabase = await getSupabase();
+  } catch {
+    supabase = null;
+  }
+  if (!supabase) throw new GuestbookError(supabaseConfigProblem || "The guestbook service isn't reachable. Please try again later.", 503, true);
   return supabase;
+}
+
+async function call(task, fallback) {
+  try {
+    return await task();
+  } catch (error) {
+    if (error instanceof GuestbookError) throw error;
+    throw databaseError(error, fallback);
+  }
 }
 
 function databaseError(error, fallback = "The guestbook couldn’t be reached. Please try again.") {
@@ -74,10 +88,10 @@ function databaseError(error, fallback = "The guestbook couldn’t be reached. P
     return new GuestbookError(safe, status);
   }
   if (error?.code === "PGRST202" || error?.code === "42883" || /could not find the function|function .+ does not exist/i.test(message)) {
-    return new GuestbookError("The guestbook database needs the latest SQL migration. Run supabase/migrations/20261225_guestbook_hardening.sql in Supabase, then try again.", 503, true);
+    return new GuestbookError("The guestbook is temporarily unavailable. Please try again later.", 503, true);
   }
   if (error?.code === "42P01" || error?.code === "PGRST205") {
-    return new GuestbookError("The guestbook table isn’t set up yet. Run supabase/schema.sql.", 503, true);
+    return new GuestbookError("The guestbook is temporarily unavailable. Please try again later.", 503, true);
   }
   if (error?.code === "PGRST303") return new GuestbookError("Your sign-in expired. Please sign in again.", 401);
   if (error?.code === "42501" || error?.code === "PGRST301" || /permission denied/i.test(message)) {
@@ -93,7 +107,7 @@ function databaseError(error, fallback = "The guestbook couldn’t be reached. P
 
 async function currentUser(required = false) {
   const auth = (await client()).auth;
-  const { data, error } = await auth.getUser();
+  const { data, error } = await call(() => auth.getUser(), "Couldn't verify your sign-in. Please try again.");
   if (error || !data?.user) {
     if (required) throw new GuestbookError("Sign in before posting a note.", 401);
     return null;
@@ -145,11 +159,11 @@ async function currentSession() {
 
 async function listPage(auth, { limit = PAGE_SIZE, before = null } = {}) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || PAGE_SIZE, 50));
-  const { data, error } = await auth.rpc("guestbook_list", {
+  const { data, error } = await call(() => auth.rpc("guestbook_list", {
     p_limit: safeLimit,
     p_before_created_at: before?.createdAt ?? null,
     p_before_id: before?.id ?? null,
-  });
+  }), "Couldn't load the guestbook. Please try again.");
   if (error) throw databaseError(error, "Couldn’t load the guestbook. Please try again.");
   const rows = Array.isArray(data) ? data : [];
   return {
@@ -206,19 +220,19 @@ export const guestbook = {
 
   async signIn() {
     const auth = await client();
-    const { data, error } = await auth.auth.signInWithOAuth({
+    const { data, error } = await call(() => auth.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/guestbook`,
       },
-    });
+    }), "Google sign-in couldn't start. Please try again.");
     if (error || !data?.url) throw new GuestbookError("Google sign-in couldn't start. Please try again.", 502);
     return { redirecting: true };
   },
 
   async signOut() {
     const auth = await client();
-    const { error } = await auth.auth.signOut();
+    const { error } = await call(() => auth.auth.signOut(), "Signing out failed. Please try again.");
     if (error) throw new GuestbookError("Signing out failed. Please try again.", 500);
     return { session: { signedIn: false } };
   },
@@ -227,7 +241,7 @@ export const guestbook = {
     const auth = await client();
     const message = validateMessage(value);
     await currentUser(true);
-    const { data, error } = await auth.rpc("guestbook_post", { p_message: message });
+    const { data, error } = await call(() => auth.rpc("guestbook_post", { p_message: message }), "The note couldn't be posted. Please try again.");
     if (error) throw databaseError(error, "The note couldn’t be posted. Please try again.");
     const row = singleRow(data, "The note couldn’t be posted. Please try again.");
     return { entry: publicEntry(row), total: Number(row.total_count) };
@@ -237,7 +251,7 @@ export const guestbook = {
     const auth = await client();
     const message = validateMessage(value);
     await currentUser(true);
-    const { data, error } = await auth.rpc("guestbook_update", { p_id: id, p_message: message });
+    const { data, error } = await call(() => auth.rpc("guestbook_update", { p_id: id, p_message: message }), "The note couldn't be updated. Please try again.");
     if (error) throw databaseError(error, "The note couldn’t be updated. Please try again.");
     return { entry: publicEntry(singleRow(data, "The note couldn’t be updated. Please try again.")) };
   },
@@ -245,7 +259,7 @@ export const guestbook = {
   async remove(id) {
     const auth = await client();
     await currentUser(true);
-    const { data, error } = await auth.rpc("guestbook_delete", { p_id: id });
+    const { data, error } = await call(() => auth.rpc("guestbook_delete", { p_id: id }), "The note couldn't be removed. Please try again.");
     if (error) throw databaseError(error, "The note couldn’t be removed. Please try again.");
     if (data !== true) throw new GuestbookError("That note no longer exists or cannot be removed.", 403);
     return { ok: true };
@@ -254,7 +268,7 @@ export const guestbook = {
   async moderate(id, hidden) {
     const auth = await client();
     await currentUser(true);
-    const { data, error } = await auth.rpc("guestbook_moderate", { p_id: id, p_hidden: Boolean(hidden) });
+    const { data, error } = await call(() => auth.rpc("guestbook_moderate", { p_id: id, p_hidden: Boolean(hidden) }), "The note couldn't be moderated. Please try again.");
     if (error) throw databaseError(error, "The note couldn’t be moderated. Please try again.");
     return { entry: publicEntry(singleRow(data, "The note couldn’t be moderated. Please try again.")) };
   },

@@ -33,6 +33,8 @@ Supabase shows this exact callback URL in the Google provider settings.
 
 ## 3. Enable Google in Supabase
 
+> This app has no email/password sign-up or OTP flows. Confirm Supabase Auth rate limits are enabled in the Supabase dashboard for sign-in/sign-up and other auth endpoints; hosted Supabase enforces those server-side, not this frontend.
+
 1. In Supabase Dashboard → **Authentication → Providers → Google**, enable the provider.
 2. Paste the Google Cloud **Client ID** and **Client Secret**, then save.
 3. In **Authentication → URL Configuration**:
@@ -68,7 +70,7 @@ Then sign out and sign back in on the site so the refreshed session carries the 
 ## 6. Verify
 
 1. Run `npm test`, `npm run build`, and `npm run preview` (preview serves the production CSP/security headers from `vercel.json`).
-2. Visit `/guestbook`; without Supabase credentials the page shows an offline notice instead of fake sign-in or sample notes. If the migration was not applied, it reports that the guestbook database needs the latest SQL migration.
+2. Visit `/guestbook`; without Supabase credentials the page shows an offline notice instead of fake sign-in or sample notes. If the migration was not applied, it shows a temporary-unavailable notice without exposing database or file details.
 3. Click **Continue with Google**, complete Google sign-in in the popup, and confirm you return to `/guestbook` signed in with your Google name/avatar.
 4. Post a note, reload to confirm persistence, then test edit and delete.
 5. Sign in with a second Google account and confirm it cannot edit/delete the first account's note; the database rejects it and the table is not directly writable.
