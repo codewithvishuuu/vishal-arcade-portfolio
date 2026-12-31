@@ -25,7 +25,11 @@ const SAFE_DB_MESSAGES = [
   "Too many moderation changes. Try again in a minute.",
   "That note no longer exists.",
 ];
-const FORBIDDEN_MESSAGES = ["You can only change your own note.", "Only the owner can moderate notes."];
+const FORBIDDEN_MESSAGES = [
+  "You can only change your own note.",
+  "That note no longer exists or cannot be removed.",
+  "Only the owner can moderate notes.",
+];
 
 const cleanText = value => typeof value === "string" ? value.trim() : "";
 
@@ -94,7 +98,8 @@ function databaseError(error, fallback = "The guestbook couldn’t be reached. P
     return new GuestbookError("The guestbook is temporarily unavailable. Please try again later.", 503, true);
   }
   if (error?.code === "PGRST303") return new GuestbookError("Your sign-in expired. Please sign in again.", 401);
-  if (error?.code === "42501" || error?.code === "PGRST301" || /permission denied/i.test(message)) {
+  if (error?.code === "42501") return new GuestbookError("You don't have permission to change that note.", 403);
+  if (error?.code === "PGRST301" || /permission denied/i.test(message)) {
     return new GuestbookError("Sign in before posting a note.", 401);
   }
   if (message.includes("row-level security")) {

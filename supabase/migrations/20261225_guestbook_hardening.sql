@@ -293,7 +293,7 @@ begin
     refresh_author := true;
   elsif tg_op = 'UPDATE' then
     if old.user_id <> v_uid and not public.guestbook_is_owner() then
-      raise exception 'You can only change your own note.';
+      raise exception 'You can only change your own note.' using errcode = '42501';
     end if;
     new.id := old.id;
     new.user_id := old.user_id;
@@ -428,7 +428,7 @@ begin
     where m.id = p_id and m.user_id = auth.uid()
     for update;
   if not found then
-    raise exception 'You can only change your own note.';
+    raise exception 'You can only change your own note.' using errcode = '42501';
   end if;
 
   perform public.guestbook_check_rate('update', 10, 60, 'Too many changes. Try again in a minute.');
@@ -460,7 +460,7 @@ begin
     where m.id = p_id and m.user_id = auth.uid()
     for update;
   if not found then
-    raise exception 'That note no longer exists or cannot be removed.';
+    raise exception 'That note no longer exists or cannot be removed.' using errcode = '42501';
   end if;
 
   perform public.guestbook_check_rate('delete', 10, 60, 'Too many changes. Try again in a minute.');
@@ -489,7 +489,7 @@ set search_path = ''
 as $$
 begin
   if not public.guestbook_is_owner() then
-    raise exception 'Only the owner can moderate notes.';
+    raise exception 'Only the owner can moderate notes.' using errcode = '42501';
   end if;
   if p_hidden is null then
     raise exception 'Choose whether to hide the note.';
