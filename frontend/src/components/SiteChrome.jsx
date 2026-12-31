@@ -260,8 +260,8 @@ export function Masthead({ profile, onOpenCommand }) {
             <h1>
               <span className="name-underline">
                 {profile.identity.name}
-                <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M2 5 C19 2.2 36 6.5 53 4.2 S82 5.5 98 2.8" fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" pathLength={100} />
+                <svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 9 C 25 4, 60 3, 98 7" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
               </span>
             </h1>
