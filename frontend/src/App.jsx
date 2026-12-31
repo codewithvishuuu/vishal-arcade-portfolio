@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from "./lib/theme.jsx";
 import { CommandProvider } from "./lib/command.jsx";
 import { play } from "./lib/sound.js";
 import { getRouteMeta } from "./data/site.js";
+import { sanitizeAnalyticsEvent } from "./lib/analytics.js";
 import profile from "./data/profile.js";
 import { SiteChrome, Footer } from "./components/SiteChrome.jsx";
 import PageMeta from "./components/PageMeta.jsx";
@@ -188,7 +189,7 @@ export default function App() {
         <Terminal />
         <CommandPalette open={paletteOpen} onClose={closePalette} />
       </CommandProvider>
-      <Analytics />
+      <Analytics debug={false} beforeSend={sanitizeAnalyticsEvent} />
     </ThemeProvider>
   );
 }
