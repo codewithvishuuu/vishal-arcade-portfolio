@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
@@ -6,6 +6,11 @@ import seoPlugin from "./seo-plugin.js";
 
 const frontendDir = fileURLToPath(new URL(".", import.meta.url));
 const rootDir = fileURLToPath(new URL("../", import.meta.url));
+
+// Banner assets are optional: detect them at build/start so missing files never 404.
+const bannerFile = (names) => names.find(name => existsSync(new URL(`./public/banner/${name}`, import.meta.url)));
+const bannerImage = bannerFile(["windmill.webp", "windmill.jpg"]);
+const bannerVideo = bannerFile(["windmill.mp4", "windmill.webm"]);
 
 const SERVER_ENV = [
   "TINYROBOT_API_KEY", "TINYROBOT_API_URL",
@@ -39,6 +44,10 @@ export default defineConfig(({ mode }) => {
     root: frontendDir,
     envDir: rootDir,
     publicDir: "public",
+    define: {
+      __WINDMILL_IMAGE__: JSON.stringify(bannerImage ? `/banner/${bannerImage}` : "/banner/windmill.jpg"),
+      __WINDMILL_VIDEO__: JSON.stringify(bannerVideo ? `/banner/${bannerVideo}` : null),
+    },
     build: { outDir: "../dist", emptyOutDir: true },
     // Mirror the production headers from vercel.json for realistic local preview checks.
     preview: { headers: productionHeaders() },

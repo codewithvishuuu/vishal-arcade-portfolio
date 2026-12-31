@@ -361,84 +361,61 @@ html.dark .banner-clock {
   color: #e8e8e8;
 }
 
-.banner-windmill .banner-canvas {
+.banner-windmill {
+  background: transparent;
+}
+/* Match the reference framing (2.5:1 desktop, tall mobile hero) without touching the contact banner. */
+:root:has(.banner-windmill) {
+  --banner-h: clamp(190px, 16vw, 256px);
+}
+@media (max-width: 767px) {
+  :root:has(.banner-windmill) {
+    --banner-h: clamp(240px, 74vw, 300px);
+  }
+}
+.banner-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: url("/banner/edge-mask.svg");
+  mask-image: url("/banner/edge-mask.svg");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.banner-media {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: 50% 100%;
+  pointer-events: none;
+  user-select: none;
 }
-.banner-windmill .banner-fade-bottom {
-  height: 40px;
-  background: linear-gradient(to top, rgb(255 255 255 / 90%), transparent);
-}
-.banner-windmill .banner-fade-left,
-.banner-windmill .banner-fade-right {
-  width: 32px;
-  z-index: 3;
-}
-.banner-windmill .banner-fade-left {
-  background: linear-gradient(to right, rgb(255 255 255 / 90%), transparent);
-}
-.banner-windmill .banner-fade-right {
-  background: linear-gradient(to left, rgb(255 255 255 / 90%), transparent);
-}
-html.dark .banner-windmill {
-  background: #000;
-}
-html.dark .banner-windmill .banner-fade-bottom {
-  background: linear-gradient(to top, rgb(0 0 0 / 50%), transparent);
-}
-html.dark .banner-windmill .banner-fade-left {
-  background: linear-gradient(to right, rgb(0 0 0 / 40%), transparent);
-}
-html.dark .banner-windmill .banner-fade-right {
-  background: linear-gradient(to left, rgb(0 0 0 / 40%), transparent);
-}
-.banner-windmill .banner-clock {
-  right: 8px;
-  bottom: 12px;
-  height: 24px;
-  font-size: 24px;
-  letter-spacing: .15em;
-  line-height: 36px;
-  color: #3f3f46;
-  text-shadow: 0 1px 3px rgb(255 255 255 / 80%);
-}
-.banner-windmill .clock > span:last-child {
-  margin-right: 0;
-}
-.banner-windmill .clock-dot {
-  position: relative;
-  width: 2px;
-  height: 12px;
-  margin: 0 4px;
-  transform: translateX(-3px);
-  font-size: 0;
-  color: inherit;
-}
-.banner-windmill .clock-dot::before,
-.banner-windmill .clock-dot::after {
+.banner-art::before,
+.banner-art::after {
   content: "";
   position: absolute;
-  left: 0;
-  width: 2px;
-  height: 2px;
-  background: currentColor;
+  pointer-events: none;
+  display: none;
 }
-.banner-windmill .clock-dot::before { top: 0; }
-.banner-windmill .clock-dot::after { bottom: 0; }
-html.dark .banner-windmill .banner-clock {
-  color: #e4e4e7;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 90%);
+html.dark .banner-art::before {
+  display: block;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 1%) 0%, transparent 50%, rgb(0 0 0 / 25%) 100%);
 }
-@media (max-width: 639px) {
-  .banner-windmill .banner-clock {
-    font-size: 20px;
-    line-height: 30px;
-  }
-  .banner-windmill .clock-dot {
-    margin: 0 2px;
-    transform: translateX(-2px);
+html.dark .banner-art::after {
+  display: block;
+  inset: auto 0 0;
+  height: 48px;
+  background: linear-gradient(to top, var(--bg) 0%, color-mix(in oklab, var(--bg) 35%, transparent) 30%, transparent 100%);
+}
+@media (min-width: 640px) {
+  html.dark .banner-art::after {
+    height: 56px;
   }
 }
-
 .page-top {
   position: relative;
   height: var(--banner-h);
