@@ -6,9 +6,9 @@ export const SITE_LASTMOD = "2026-12-30";
 export const siteConfig = {
   name: "Vishal Kumar",
   handle: "codewithvishuuu",
-  title: "Vishal Kumar — Full-Stack, AI/ML & Cloud Developer (@codewithvishuuu)",
+  title: "Vishal Kumar (@codewithvishuuu) - Full-Stack, AI/ML & Cloud Developer",
   description:
-    "Vishal Kumar (@codewithvishuuu) — BCA student at DSPMU, Ranchi — builds full-stack, AI/ML and cloud projects: VELOUR, POLITE CHAOS, NEXUS, Editorial Studio and CineMatch.",
+    "Vishal Kumar (@codewithvishuuu) is a BCA student at DSPMU, Ranchi, building full-stack, AI/ML and cloud projects: VELOUR, POLITE CHAOS, NEXUS, Editorial Studio, CineMatch.",
   language: "en",
   locale: "en_US",
   themeColor: "#fbfaf7",
